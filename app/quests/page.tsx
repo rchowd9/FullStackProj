@@ -270,6 +270,45 @@ function QuestsContent() {
     );
   };
 
+  const currentAccuracy = recentResults.length
+    ? Math.round((recentResults.filter(Boolean).length / recentResults.length) * 100)
+    : 0;
+  const overallProgress = quests.length
+    ? Math.round((completedIds.length / quests.length) * 100)
+    : 0;
+  const answerStreak = [...recentResults].reverse();
+  let activeAnswerStreak = 0;
+  for (const result of answerStreak) {
+    if (!result) break;
+    activeAnswerStreak += 1;
+  }
+
+  const lastSevenDays = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date();
+    date.setDate(date.getDate() - (6 - index));
+    const dateKey = getLocalDateKey(date);
+    return {
+      date,
+      dateKey,
+      count: dailyActivity[dateKey]?.length ?? 0,
+    };
+  });
+  const maxDailyAnswers = Math.max(1, ...lastSevenDays.map((day) => day.count));
+
+  const categoryMastery = Array.from(new Set(quests.map((quest) => quest.category)))
+    .map((category) => {
+      const categoryQuests = quests.filter((quest) => quest.category === category);
+      const cleared = categoryQuests.filter((quest) => completedIds.includes(quest.id)).length;
+      return {
+        category,
+        cleared,
+        total: categoryQuests.length,
+        percent: categoryQuests.length ? Math.round((cleared / categoryQuests.length) * 100) : 0,
+      };
+    })
+    .sort((left, right) => right.percent - left.percent)
+    .slice(0, 4);
+
   return (
     <main className="page-shell quest-page">
       <section className="quest-header">
@@ -324,6 +363,74 @@ function QuestsContent() {
           ? `Adaptive path is prioritizing ${recommendedDifficulty.toLowerCase()} challenges based on your last ${recentResults.length} ${recentResults.length === 1 ? 'answer' : 'answers'}.`
           : 'Adaptive ordering is paused. Your difficulty filter still works as usual.'}
       </p>
+
+      <section className="question-visualizations" aria-label="Question progress visualizations">
+        <article className="accuracy-visual">
+          <div
+            className="accuracy-ring"
+            style={{
+              background: `conic-gradient(var(--lime) ${currentAccuracy * 3.6}deg, rgba(148, 163, 184, 0.12) 0deg)`,
+            }}
+            aria-label={`${currentAccuracy}% recent answer accuracy`}
+          >
+            <div>
+              <strong>{currentAccuracy}%</strong>
+              <span>Accuracy</span>
+            </div>
+          </div>
+          <div className="accuracy-copy">
+            <p className="eyebrow">RECENT SIGNAL</p>
+            <strong>{activeAnswerStreak} answer streak</strong>
+            <span>Last {recentResults.length} attempts</span>
+          </div>
+        </article>
+
+        <article className="activity-visual">
+          <div className="visual-heading">
+            <div>
+              <p className="eyebrow">7-DAY ACTIVITY</p>
+              <strong>Questions cleared</strong>
+            </div>
+            <span>{lastSevenDays.reduce((total, day) => total + day.count, 0)} total</span>
+          </div>
+          <div className="activity-bars" aria-label="Questions cleared over the last seven days">
+            {lastSevenDays.map((day) => (
+              <div className="activity-day" key={day.dateKey}>
+                <span
+                  className="activity-bar"
+                  style={{ height: `${Math.max(day.count ? 18 : 5, (day.count / maxDailyAnswers) * 72)}px` }}
+                  title={`${day.count} questions cleared on ${day.date.toLocaleDateString()}`}
+                  aria-label={`${day.count} questions cleared`}
+                />
+                <small>{day.date.toLocaleDateString(undefined, { weekday: 'narrow' })}</small>
+              </div>
+            ))}
+          </div>
+        </article>
+
+        <article className="mastery-visual">
+          <div className="visual-heading">
+            <div>
+              <p className="eyebrow">TOPIC MASTERY</p>
+              <strong>{overallProgress}% overall</strong>
+            </div>
+            <span>{completedIds.length}/{quests.length} cleared</span>
+          </div>
+          <div className="mastery-list">
+            {categoryMastery.map((category) => (
+              <div className="mastery-row" key={category.category}>
+                <div>
+                  <span>{category.category}</span>
+                  <strong>{category.percent}%</strong>
+                </div>
+                <div className="mastery-track" aria-label={`${category.category}: ${category.percent}% mastery`}>
+                  <span style={{ width: `${category.percent}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </article>
+      </section>
 
       <section className="practice-summary" aria-label="Practice session summary">
         <div>

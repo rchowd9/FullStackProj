@@ -1470,6 +1470,105 @@ a {
 .quest-summary { color: var(--muted); font-size: 0.8rem; text-align: right; }
 .quest-summary strong { color: var(--lime); }
 .quest-summary span { margin: 0 5px; color: var(--border); }
+.question-visualizations {
+  display: grid;
+  grid-template-columns: 0.8fr 1fr 1.35fr;
+  gap: 14px;
+  margin: 0 0 16px;
+}
+.question-visualizations article {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.76);
+}
+.accuracy-visual {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+}
+.accuracy-ring {
+  width: 96px;
+  height: 96px;
+  flex: 0 0 96px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.accuracy-ring > div {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  border-radius: 50%;
+  background: #111a2f;
+}
+.accuracy-ring strong { font-size: 1.25rem; }
+.accuracy-ring span { color: var(--muted); font-size: 0.62rem; }
+.accuracy-copy { display: grid; gap: 5px; }
+.accuracy-copy .eyebrow { margin: 0; font-size: 0.58rem; }
+.accuracy-copy strong { font-size: 0.92rem; }
+.accuracy-copy span { color: var(--muted); font-size: 0.72rem; }
+.activity-visual,
+.mastery-visual { padding: 16px 18px; }
+.visual-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.visual-heading .eyebrow { margin: 0 0 5px; font-size: 0.58rem; }
+.visual-heading strong { font-size: 0.88rem; }
+.visual-heading > span { color: var(--muted); font-size: 0.68rem; white-space: nowrap; }
+.activity-bars {
+  height: 86px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  align-items: end;
+  margin-top: 8px;
+}
+.activity-day {
+  height: 86px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  gap: 5px;
+}
+.activity-bar {
+  width: 100%;
+  max-width: 28px;
+  min-height: 5px;
+  border-radius: 6px 6px 2px 2px;
+  background: linear-gradient(180deg, var(--lime), rgba(88, 214, 197, 0.48));
+  box-shadow: 0 6px 16px rgba(184, 243, 74, 0.08);
+}
+.activity-day small { color: var(--muted); font-size: 0.62rem; }
+.mastery-list { display: grid; gap: 9px; margin-top: 10px; }
+.mastery-row { display: grid; gap: 5px; }
+.mastery-row > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+.mastery-row > div:first-child strong { color: var(--text); }
+.mastery-track {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.12);
+}
+.mastery-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--secondary), var(--lime));
+}
 .category-group { display: grid; gap: 16px; }
 .category-header { display: flex; align-items: end; justify-content: space-between; gap: 16px; padding: 0 2px 12px; border-bottom: 1px solid var(--border); }
 .category-header .eyebrow { margin: 0 0 5px; font-size: 0.64rem; }
@@ -2056,6 +2155,8 @@ a {
     gap: 40px;
   }
   .quest-toolbar { grid-template-columns: minmax(0, 1fr) 170px; }
+  .question-visualizations { grid-template-columns: 1fr 1fr; }
+  .mastery-visual { grid-column: 1 / -1; }
   .quest-summary { text-align: left; }
   .practice-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .session-history-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -2160,6 +2261,8 @@ a {
   .daily-rewards { flex-wrap: wrap; }
   .feature-summary-strip { grid-template-columns: 1fr; }
   .quest-toolbar { grid-template-columns: 1fr; }
+  .question-visualizations { grid-template-columns: 1fr; }
+  .mastery-visual { grid-column: auto; }
   .quest-header { padding: 22px; }
   .quest-card { padding: 20px; }
   .mission-heading { grid-template-columns: minmax(0, 1fr) 92px; gap: 12px; }
