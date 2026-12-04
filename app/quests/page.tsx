@@ -400,6 +400,9 @@ function QuestsContent() {
         <button type="button" className={`review-toggle ${showBookmarks ? 'active' : ''}`} onClick={() => setShowBookmarks((current) => !current)}>
           Bookmarks <strong>{bookmarkedIds.length}</strong>
         </button>
+        <button type="button" className="next-question-button" onClick={goToNextQuestion}>
+          Next unanswered <span>↓</span>
+        </button>
         <div className="quest-summary">
           <strong>{dailyMode ? visibleQuests.filter((quest) => completedIds.includes(quest.id)).length : completedIds.length}</strong> cleared <span>•</span>
           <strong>{visibleQuests.filter((quest) => !completedIds.includes(quest.id)).length}</strong> remaining
