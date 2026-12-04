@@ -14,6 +14,7 @@ type Quest = {
   concept: string;
   prompt: string;
   code?: string;
+  hint?: string;
   choices: string[];
   correctAnswer: string;
   explanation: string;
@@ -108,6 +109,9 @@ function QuestsContent() {
   const [sessionSeconds, setSessionSeconds] = useState(0);
   const [sessionRunning, setSessionRunning] = useState(true);
   const [studySessions, setStudySessions] = useState<StudySession[]>([]);
+  const [revealedHints, setRevealedHints] = useState<string[]>([]);
+  const [attemptCounts, setAttemptCounts] = useState<Record<string, number>>({});
+  const [confidenceByQuest, setConfidenceByQuest] = useState<Record<string, 'Low' | 'Medium' | 'High'>>({});
 
   useEffect(() => {
     if (!sessionRunning) return;
@@ -154,6 +158,9 @@ function QuestsContent() {
           dailyActivity?: unknown;
           bookmarkedIds?: unknown;
           recentResults?: unknown;
+          revealedHints?: unknown;
+          attemptCounts?: unknown;
+          confidenceByQuest?: unknown;
         };
         if (Array.isArray(parsed.completedIds)) {
           setCompletedIds(parsed.completedIds.filter((id): id is string => typeof id === 'string'));
@@ -166,6 +173,23 @@ function QuestsContent() {
         }
         if (Array.isArray(parsed.recentResults)) {
           setRecentResults(parsed.recentResults.filter((result): result is boolean => typeof result === 'boolean').slice(-10));
+        }
+        if (Array.isArray(parsed.revealedHints)) {
+          setRevealedHints(parsed.revealedHints.filter((id): id is string => typeof id === 'string'));
+        }
+        if (parsed.attemptCounts && typeof parsed.attemptCounts === 'object' && !Array.isArray(parsed.attemptCounts)) {
+          setAttemptCounts(Object.fromEntries(
+            Object.entries(parsed.attemptCounts).filter((entry): entry is [string, number] =>
+              typeof entry[1] === 'number'
+            )
+          ));
+        }
+        if (parsed.confidenceByQuest && typeof parsed.confidenceByQuest === 'object' && !Array.isArray(parsed.confidenceByQuest)) {
+          setConfidenceByQuest(Object.fromEntries(
+            Object.entries(parsed.confidenceByQuest).filter((entry): entry is [string, 'Low' | 'Medium' | 'High'] =>
+              entry[1] === 'Low' || entry[1] === 'Medium' || entry[1] === 'High'
+            )
+          ));
         }
         if (parsed.dailyActivity && typeof parsed.dailyActivity === 'object' && !Array.isArray(parsed.dailyActivity)) {
           setDailyActivity(Object.fromEntries(
@@ -189,9 +213,18 @@ function QuestsContent() {
 
   useEffect(() => {
     if (progressLoaded) {
-      window.localStorage.setItem('code-quest:progress', JSON.stringify({ completedIds, missedIds, bookmarkedIds, dailyActivity, recentResults }));
+      window.localStorage.setItem('code-quest:progress', JSON.stringify({
+        completedIds,
+        missedIds,
+        bookmarkedIds,
+        dailyActivity,
+        recentResults,
+        revealedHints,
+        attemptCounts,
+        confidenceByQuest,
+      }));
     }
-  }, [completedIds, missedIds, bookmarkedIds, dailyActivity, recentResults, progressLoaded]);
+  }, [completedIds, missedIds, bookmarkedIds, dailyActivity, recentResults, revealedHints, attemptCounts, confidenceByQuest, progressLoaded]);
 
   const selectedCategory = searchParams.get('category');
   const dailyMode = searchParams.get('mode') === 'daily';
@@ -221,6 +254,7 @@ function QuestsContent() {
 
   const handleAnswer = (questId: string, answer: string) => {
     const isNewAttempt = selectedAnswers[questId] !== answer;
+    setAttemptCounts((previous) => ({ ...previous, [questId]: (previous[questId] ?? 0) + 1 }));
     setSelectedAnswers((prev) => ({ ...prev, [questId]: answer }));
     setSubmitted((prev) => ({ ...prev, [questId]: true }));
 
@@ -268,6 +302,20 @@ function QuestsContent() {
         ? previous.filter((id) => id !== questId)
         : [...previous, questId]
     );
+  };
+
+  const toggleHint = (questId: string) => {
+    setRevealedHints((previous) =>
+      previous.includes(questId)
+        ? previous.filter((id) => id !== questId)
+        : [...previous, questId]
+    );
+  };
+
+  const goToNextQuestion = () => {
+    const next = visibleQuests.find((quest) => !submitted[quest.id]);
+    if (!next) return;
+    document.getElementById(`quest-${next.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const currentAccuracy = recentResults.length
