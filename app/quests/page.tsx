@@ -539,12 +539,17 @@ function QuestsContent() {
             {group.items.map((quest, index) => {
               const selected = selectedAnswers[quest.id];
               const isCorrect = selected === quest.correctAnswer;
+              const hintVisible = revealedHints.includes(quest.id);
+              const attemptCount = attemptCounts[quest.id] ?? 0;
+              const estimatedMinutes = quest.difficulty === 'Advanced' ? 3 : quest.difficulty === 'Intermediate' ? 2 : 1;
 
               return (
-                <article key={quest.id} className="quest-card">
+                <article key={quest.id} id={`quest-${quest.id}`} className="quest-card">
                   <div className="mission-topline">
                     <span className="question-count">QUESTION {String(index + 1).padStart(2, '0')}</span>
                     <span className="difficulty">{quest.difficulty}</span>
+                    <span className="question-meta">{estimatedMinutes} min</span>
+                    {attemptCount > 0 && <span className="question-meta">{attemptCount} {attemptCount === 1 ? 'attempt' : 'attempts'}</span>}
                     <button
                       type="button"
                       className={`quest-bookmark ${bookmarkedIds.includes(quest.id) ? 'active' : ''}`}
@@ -572,6 +577,40 @@ function QuestsContent() {
                   <p className="prompt">{quest.prompt}</p>
                   {quest.code && (
                     <pre className="quest-code"><code>{quest.code}</code></pre>
+                  )}
+
+                  <div className="question-tools">
+                    <button
+                      type="button"
+                      className={`hint-button ${hintVisible ? 'active' : ''}`}
+                      aria-expanded={hintVisible}
+                      onClick={() => toggleHint(quest.id)}
+                    >
+                      {hintVisible ? 'Hide hint' : 'Need a hint?'}
+                    </button>
+                    {!submitted[quest.id] && (
+                      <div className="confidence-picker" aria-label={`Confidence for ${quest.title}`}>
+                        <span>Confidence</span>
+                        {(['Low', 'Medium', 'High'] as const).map((confidence) => (
+                          <button
+                            type="button"
+                            key={confidence}
+                            className={confidenceByQuest[quest.id] === confidence ? 'active' : ''}
+                            aria-pressed={confidenceByQuest[quest.id] === confidence}
+                            onClick={() => setConfidenceByQuest((previous) => ({ ...previous, [quest.id]: confidence }))}
+                          >
+                            {confidence}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {hintVisible && (
+                    <aside className="quest-hint" aria-label="Question hint">
+                      <strong>HINT</strong>
+                      <span>{quest.hint ?? `Connect the answer to ${quest.concept} and eliminate choices that do not match that concept.`}</span>
+                    </aside>
                   )}
 
                   <div className="choices" role="group" aria-label={`Answer choices for ${quest.title}`}>
