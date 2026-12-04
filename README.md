@@ -27,6 +27,7 @@ A full-stack CS learning platform built for structured study, interview rehearsa
 - Peer code review board for sharing code samples, requesting focused feedback, and reviewing submissions with ratings and actionable comments
 - Shared coding rooms at `/collaborate` with a collaborative code editor and group discussion; room updates poll every three seconds and use Upstash Redis when configured
 - Adaptive quest ordering that uses the learner's ten most recent quiz answers to prioritize a suitable challenge difficulty, with immediate explanations and choice-by-choice feedback
+- Quest-card study tools for hints, confidence ratings, attempt counts, estimated solve times, and direct navigation to the next unanswered question
 - Persistent local quest completion state shared across the home dashboard and quiz flow
 - Daily challenge engine that rotates three quests using a UTC-based deterministic selector
 - Interview lab with searchable prompts, auto-saved answer drafts, review progress, random practice, rubric scoring, and reference-answer feedback
