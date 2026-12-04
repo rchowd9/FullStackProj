@@ -1688,6 +1688,14 @@ a {
 .quest-card .mission-topline { justify-content: flex-start; gap: 10px; margin-bottom: 18px; }
 .quest-card .xp, .quest-card .completed-label { margin-left: auto; }
 .question-count { color: var(--muted); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; }
+.question-meta {
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
 .quest-bookmark {
   margin-left: 4px;
   padding: 7px 10px;
