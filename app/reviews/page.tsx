@@ -169,63 +169,18 @@ export default function PeerReviewsPage() {
                   )}
 
                   {submission.reviews.length < 20 && (
-                    <form className="peer-review-form" onSubmit={(event) => submitReview(event, submission.id)}>
-                      <h4>Leave constructive feedback</h4>
-                      <label>
-                        Display name
-                        <input
-                          value={reviewDrafts[submission.id]?.author ?? author}
-                          onChange={(event) => setReviewDrafts((current) => ({
-                            ...current,
-                            [submission.id]: {
-                              author: event.target.value,
-                              rating: current[submission.id]?.rating ?? 5,
-                              comment: current[submission.id]?.comment ?? '',
-                            },
-                          }))}
-                          minLength={2}
-                          maxLength={40}
-                          required
-                        />
-                      </label>
-                      <label>
-                        Rating
-                        <select
-                          value={reviewDrafts[submission.id]?.rating ?? 5}
-                          onChange={(event) => setReviewDrafts((current) => ({
-                            ...current,
-                            [submission.id]: {
-                              author: current[submission.id]?.author ?? author,
-                              rating: Number(event.target.value),
-                              comment: current[submission.id]?.comment ?? '',
-                            },
-                          }))}
-                        >
-                          {[5, 4, 3, 2, 1].map((rating) => <option key={rating} value={rating}>{rating} / 5</option>)}
-                        </select>
-                      </label>
-                      <label>
-                        Feedback
-                        <textarea
-                          value={reviewDrafts[submission.id]?.comment ?? ''}
-                          onChange={(event) => setReviewDrafts((current) => ({
-                            ...current,
-                            [submission.id]: {
-                              author: current[submission.id]?.author ?? author,
-                              rating: current[submission.id]?.rating ?? 5,
-                              comment: event.target.value,
-                            },
-                          }))}
-                          placeholder="Share one strength and one actionable suggestion."
-                          minLength={8}
-                          maxLength={1_000}
-                          required
-                        />
-                      </label>
-                      <button type="submit" disabled={reviewingId === submission.id}>
-                        {reviewingId === submission.id ? 'Sending…' : 'Submit feedback'}
-                      </button>
-                    </form>
+                    <PeerReviewForm
+                      submissionId={submission.id}
+                      defaultAuthor={author}
+                      onReviewed={(updatedSubmission, isShared) => {
+                        setSubmissions((current) => current.map((item) =>
+                          item.id === submission.id ? updatedSubmission : item
+                        ));
+                        setShared(isShared);
+                      }}
+                      onError={setError}
+                      onStatus={setStatus}
+                    />
                   )}
                 </article>
               ))}
