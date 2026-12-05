@@ -61,36 +61,6 @@ export default function PeerReviewsPage() {
     }
   };
 
-  const submitReview = async (event: FormEvent<HTMLFormElement>, submissionId: string) => {
-    event.preventDefault();
-    const draft = reviewDrafts[submissionId] ?? { author, rating: 5, comment: '' };
-    setReviewingId(submissionId);
-    setError('');
-    setStatus('');
-    try {
-      const response = await fetch('/api/reviews', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'review', submissionId, ...draft }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error ?? 'Could not submit your feedback.');
-      setSubmissions((current) => current.map((submission) =>
-        submission.id === submissionId ? data.submission : submission
-      ));
-      setShared(data.shared);
-      setReviewDrafts((current) => ({
-        ...current,
-        [submissionId]: { ...draft, comment: '' },
-      }));
-      setStatus('Feedback added. Thanks for helping another learner.');
-    } catch (reviewError: unknown) {
-      setError(reviewError instanceof Error ? reviewError.message : 'Could not submit your feedback.');
-    } finally {
-      setReviewingId('');
-    }
-  };
-
   return (
     <main className="page-shell review-page">
       <nav className="top-nav" aria-label="Primary navigation">
