@@ -2,40 +2,20 @@
 
 import Link from 'next/link';
 import { FormEvent, useEffect, useState } from 'react';
+import PeerReviewForm, { type PeerReviewSubmission } from '../components/PeerReviewForm';
 
 const reviewLanguages = ['Python', 'JavaScript', 'Java', 'C++', 'C#', 'Kotlin', 'R', 'SQL'] as const;
 
-type PeerReview = {
-  id: string;
-  author: string;
-  rating: number;
-  comment: string;
-  createdAt: string;
-};
-
-type ReviewSubmission = {
-  id: string;
-  author: string;
-  title: string;
-  language: (typeof reviewLanguages)[number];
-  prompt: string;
-  code: string;
-  createdAt: string;
-  reviews: PeerReview[];
-};
-
 export default function PeerReviewsPage() {
-  const [submissions, setSubmissions] = useState<ReviewSubmission[]>([]);
+  const [submissions, setSubmissions] = useState<PeerReviewSubmission[]>([]);
   const [author, setAuthor] = useState('Byte Knight');
   const [title, setTitle] = useState('');
   const [language, setLanguage] = useState<(typeof reviewLanguages)[number]>('JavaScript');
   const [prompt, setPrompt] = useState('');
   const [code, setCode] = useState('');
-  const [reviewDrafts, setReviewDrafts] = useState<Record<string, { author: string; rating: number; comment: string }>>({});
   const [shared, setShared] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [reviewingId, setReviewingId] = useState('');
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
 
