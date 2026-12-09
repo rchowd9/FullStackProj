@@ -2315,6 +2315,10 @@ a {
 }
 
 @media (max-width: 760px) {
+  .interview-coding-prompt { grid-template-columns: 1fr; }
+  .leetcode-header { align-items: flex-start; }
+  .leetcode-meta { flex-wrap: wrap; justify-content: flex-end; }
+  .interview-language-control { grid-template-columns: 1fr; }
   .top-nav { margin-bottom: 42px; }
   .nav-links a { display: none; }
   .review-hero h1 { font-size: 2.8rem; }
