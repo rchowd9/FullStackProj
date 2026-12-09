@@ -624,6 +624,109 @@ const interviewQuestions: InterviewQuestion[] = [
     keywords: ['directed graph', 'prerequisite', 'topological sort', 'indegree', 'cycle', 'O(V + E)'],
   },
   {
+    id: 'html-page-sections',
+    mission: 'HTML · Coding',
+    language: 'HTML',
+    difficulty: 'Easy',
+    acceptance: '96.2%',
+    tags: ['Semantic HTML', 'Accessibility'],
+    hint: 'Use semantic elements for the page structure and give the main heading an appropriate level.',
+    question: 'Build a small semantic HTML profile card with a heading, a short introduction, and a link to an email address. Use a main landmark and label the link accessibly.',
+    idealAnswer: `<main>
+  <article>
+    <h1>Jordan Lee</h1>
+    <p>Frontend developer who builds accessible, responsive experiences.</p>
+    <a href="mailto:jordan@example.com" aria-label="Email Jordan Lee">Contact Jordan</a>
+  </article>
+</main>`,
+    starterCode: `<main>
+  <!-- Add a profile heading, introduction, and email link. -->
+</main>`,
+    examples: [
+      { input: 'Content', output: 'A heading, introduction paragraph, and email link inside a main landmark.' },
+      { input: 'Accessibility check', output: 'The page has semantic structure and an accessible email link.' },
+    ],
+    checklist: ['Use semantic page elements', 'Include one clear heading', 'Add introductory text', 'Make the email link usable'],
+    keywords: ['main', 'article', 'h1', 'p', 'a', 'mailto', 'aria-label'],
+    complexity: {
+      time: 'O(1)',
+      space: 'O(1)',
+      notes: 'The output size is constant for this small static document.',
+    },
+  },
+  {
+    id: 'css-responsive-card',
+    mission: 'CSS · Coding',
+    language: 'CSS',
+    difficulty: 'Medium',
+    acceptance: '91.7%',
+    tags: ['Flexbox', 'Responsive Design'],
+    hint: 'Use a flexible gap and let the card width shrink naturally with a media query.',
+    question: 'Style a .profile-card so it is centered, responsive, and visually separated from its sibling elements. The card should become full-width on screens under 600px.',
+    idealAnswer: `.profile-card {
+  width: min(400px, 100%);
+  margin: 24px auto;
+  padding: 24px;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+  .profile-card {
+    width: 100%;
+    margin: 16px 0;
+  }
+}`,
+    starterCode: `.profile-card {
+  /* Add responsive sizing, spacing, and a card border. */
+}`,
+    examples: [
+      { input: 'Desktop width', output: 'The card is centered and no wider than 400px.' },
+      { input: 'Width below 600px', output: 'The card uses the full available width.' },
+    ],
+    checklist: ['Center the card', 'Use a responsive width', 'Add spacing and border styling', 'Include a media query'],
+    keywords: ['width', 'margin', 'padding', 'border-radius', 'box-sizing', 'media'],
+    complexity: {
+      time: 'O(1)',
+      space: 'O(1)',
+      notes: 'CSS is declarative and applies rules based on the rendered layout.',
+    },
+  },
+  {
+    id: 'php-format-greeting',
+    mission: 'PHP · Coding',
+    language: 'PHP',
+    difficulty: 'Easy',
+    acceptance: '94.8%',
+    tags: ['Strings', 'Functions'],
+    hint: 'Trim surrounding whitespace, validate the input, and escape output when rendering it in HTML.',
+    question: 'Write format_greeting($name) in PHP. It should return "Hello, Ada!" for " Ada ", and "Hello, Guest!" when the name is empty. Use htmlspecialchars for returned HTML-safe text.',
+    idealAnswer: `function format_greeting(string $name): string {
+    $cleanName = trim($name);
+    if ($cleanName === '') {
+        $cleanName = 'Guest';
+    }
+    return 'Hello, ' . htmlspecialchars($cleanName, ENT_QUOTES, 'UTF-8') . '!';
+}`,
+    starterCode: `<?php
+function format_greeting(string $name): string {
+    // Clean the name, choose Guest for empty input, and return a safe greeting.
+}
+`,
+    examples: [
+      { input: '" Ada "', output: 'Hello, Ada!' },
+      { input: '"   "', output: 'Hello, Guest!' },
+    ],
+    checklist: ['Trim the input', 'Use Guest for empty input', 'Escape HTML characters', 'Return the formatted greeting'],
+    keywords: ['trim', 'Guest', 'htmlspecialchars', 'ENT_QUOTES', 'UTF-8'],
+    complexity: {
+      time: 'O(n)',
+      space: 'O(n)',
+      notes: 'n is the length of the name, and htmlspecialchars creates a safely encoded string.',
+    },
+  },
+  {
     id: 'python-first-unique',
     mission: 'Python · Coding',
     language: 'Python',
@@ -2812,14 +2915,16 @@ export default function HomePage() {
                 <div className="interview-actions">
                   {isCodingChallenge ? (
                     <>
-                      <button
-                        type="button"
-                        className="interview-action-button"
-                        onClick={() => runChallengeCode(interview, editorLanguage, answer)}
-                        disabled={!answer.trim() || Boolean(runningChallenges[interview.id])}
-                      >
-                        {runningChallenges[interview.id] ? 'Running…' : 'Run code'}
-                      </button>
+                      {editorLanguage !== 'HTML' && editorLanguage !== 'CSS' && (
+                        <button
+                          type="button"
+                          className="interview-action-button"
+                          onClick={() => runChallengeCode(interview, editorLanguage, answer)}
+                          disabled={!answer.trim() || Boolean(runningChallenges[interview.id])}
+                        >
+                          {runningChallenges[interview.id] ? 'Running…' : 'Run code'}
+                        </button>
+                      )}
                       <button
                         type="button"
                         className="interview-action-button"

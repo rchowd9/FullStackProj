@@ -30,6 +30,9 @@ type StudySession = {
 };
 
 const categoryIllustrations: Record<string, string> = {
+  HTML: '🌐',
+  CSS: '🎨',
+  PHP: '🐘',
   'Mobile Development': '📱',
   'System Design': '🏙️',
   Cybersecurity: '🛡️',

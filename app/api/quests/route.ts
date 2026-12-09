@@ -768,7 +768,61 @@ const quests = [
   explanation: 'Manual memory management requires careful handling of reference cycles to avoid leaks.'
 },
 {
-  id: 'frontend-accessibility',
+ id: 'html-semantic-main',
+ title: 'Landmark the Page',
+ difficulty: 'Beginner',
+ xp: 150,
+ category: 'HTML',
+ concept: 'Semantic HTML',
+ prompt: 'Which HTML element most clearly identifies the primary content of a page?',
+ choices: ['<main>', '<div>', '<section id="wrapper">', '<span>'],
+ correctAnswer: '<main>',
+ explanation: 'The main element defines the dominant content of the page and gives assistive technologies a useful landmark.',
+ choiceExplanations: {
+   '<main>': 'Correct. It represents the primary content and is not repeated across pages.',
+   '<div>': 'A div is a generic container with no semantic meaning.',
+   '<section id="wrapper">': 'A section groups related content and should have a heading; it is not the primary-content landmark.',
+   '<span>': 'A span is an inline, presentational container rather than a page landmark.'
+ }
+},
+{
+ id: 'css-flex-centering',
+ title: 'Center with Flexbox',
+ difficulty: 'Beginner',
+ xp: 160,
+ category: 'CSS',
+ concept: 'Flexbox',
+ prompt: 'Which CSS pair centers a flex item horizontally and vertically inside its flex container?',
+ choices: ['justify-content: center; align-items: center;', 'float: center; text-align: middle;', 'position: absolute; margin: none;', 'display: grid; columns: center;'],
+ correctAnswer: 'justify-content: center; align-items: center;',
+ explanation: 'For a flex container, justify-content controls the main axis and align-items controls the cross axis.',
+ choiceExplanations: {
+   'justify-content: center; align-items: center;': 'Correct. These properties center items on both flex axes.',
+   'float: center; text-align: middle;': 'There is no float: center value, and text-align: middle is not valid alignment syntax.',
+   'position: absolute; margin: none;': 'Absolute positioning does not automatically center items, and margin: none is not the standard reset.',
+   'display: grid; columns: center;': 'Grid is a valid layout system, but columns: center is not the property pair used to center grid items.'
+ }
+},
+{
+ id: 'php-safe-output',
+ title: 'Escape Browser Output',
+ difficulty: 'Intermediate',
+ xp: 280,
+ category: 'PHP',
+ concept: 'Secure Rendering',
+ prompt: 'A PHP page displays a name submitted by a user. What should it do before placing the name in HTML?',
+ choices: ['Pass it directly to echo', 'Convert special characters with htmlspecialchars', 'Remove every space', 'Store it in the browser title only'],
+ correctAnswer: 'Convert special characters with htmlspecialchars',
+ explanation: 'htmlspecialchars converts HTML-sensitive characters so untrusted text is displayed as text instead of interpreted markup.',
+ choiceExplanations: {
+   'Pass it directly to echo': 'Direct output can allow user-controlled markup or scripts to be interpreted by the browser.',
+   'Convert special characters with htmlspecialchars': 'Correct. Escaping HTML-sensitive characters safely renders untrusted text.',
+   'Remove every space': 'Removing spaces changes the name and does not provide safe HTML escaping.',
+   'Store it in the browser title only': 'Moving the value elsewhere does not make rendering it in HTML safe.'
+ }
+},
+{
+ id: 'frontend-accessibility',
   title: 'Accessible Semantics',
   difficulty: 'Beginner',
   xp: 170,
