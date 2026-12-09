@@ -282,7 +282,7 @@ type InterviewQuestion = {
   examples?: { input: string; output: string }[];
 };
 
-const codingLanguages = ['Python', 'JavaScript', 'Java', 'C++', 'C#', 'Kotlin', 'R', 'SQL'] as const;
+const codingLanguages = ['HTML', 'CSS', 'PHP', 'Python', 'JavaScript', 'Java', 'C++', 'C#', 'Kotlin', 'R', 'SQL'] as const;
 type CodingLanguage = (typeof codingLanguages)[number];
 type CodingStarterVariants = Partial<Record<CodingLanguage, string>>;
 

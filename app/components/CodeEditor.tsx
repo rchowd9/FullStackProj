@@ -8,6 +8,9 @@ import { java } from '@codemirror/lang-java';
 import { javascript } from '@codemirror/lang-javascript';
 import { python } from '@codemirror/lang-python';
 import { PostgreSQL, sql } from '@codemirror/lang-sql';
+import { html } from '@codemirror/lang-html';
+import { css } from '@codemirror/lang-css';
+import { php } from '@codemirror/lang-php';
 
 type CodeEditorProps = {
   language: string;
@@ -20,6 +23,12 @@ export default function CodeEditor({ language, value, onChange }: CodeEditorProp
     switch (language) {
       case 'Python':
         return [python()];
+      case 'HTML':
+        return [html()];
+      case 'CSS':
+        return [css()];
+      case 'PHP':
+        return [php()];
       case 'Java':
         return [java()];
       case 'C++':

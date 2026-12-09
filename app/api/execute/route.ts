@@ -9,6 +9,7 @@ const MAX_REQUESTS_PER_MINUTE = 10;
 const RATE_LIMIT_WINDOW_SECONDS = 60;
 
 const LANGUAGE_IDS: Record<string, number> = {
+  PHP: 68,
   Python: 71,
   JavaScript: 63,
   Java: 62,
