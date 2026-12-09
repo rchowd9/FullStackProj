@@ -1141,7 +1141,7 @@ a {
   font-size: 0.75rem;
 }
 
-.interview-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.interview-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .interview-question-card {
   display: grid;
   gap: 14px;
@@ -1273,7 +1273,7 @@ a {
 .interview-heading { display: grid; gap: 5px; }
 .interview-heading small { color: var(--orange); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 .interview-heading strong { color: var(--text); font-size: 0.94rem; line-height: 1.35; }
-.interview-coding-prompt { display: grid; gap: 10px; }
+.interview-coding-prompt { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .interview-starter, .interview-examples { display: grid; gap: 8px; min-width: 0; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: rgba(7, 19, 26, 0.58); }
 .interview-starter > strong, .interview-examples > strong { color: var(--secondary); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; }
 .interview-starter pre { max-height: 180px; overflow: auto; margin: 0; color: var(--text); font: 0.78rem/1.55 Consolas, 'Courier New', monospace; tab-size: 4; }

@@ -1554,6 +1554,26 @@ auto debounce(Callback callback, std::chrono::milliseconds delay) {
   },
 };
 
+const isMeaningfulCodingAnswer = (question: InterviewQuestion, response: string, language: CodingLanguage) => {
+  const trimmed = response.trim();
+  if (!trimmed) return false;
+
+  const normalizedResponse = normalizeText(trimmed);
+  const starterVariants = [
+    getStarterCode(question, language),
+    question.starterCode ?? '',
+    ...Object.values(codingStarterVariants[question.id] ?? {}),
+  ];
+  const matchesStarter = starterVariants.some((starterCode) => {
+    const normalizedStarter = normalizeText(starterCode);
+    return Boolean(normalizedStarter) && normalizedResponse === normalizedStarter;
+  });
+  if (matchesStarter) return false;
+
+  if (/^((?:\/\/|#|--|\*)|[^A-Za-z0-9]*$)/.test(trimmed)) return false;
+  return true;
+};
+
 const getCodingLanguages = (question: InterviewQuestion) =>
   codingLanguages.filter((language) =>
     Boolean(codingStarterVariants[question.id]?.[language]) || language === question.language
@@ -1808,9 +1828,14 @@ export default function HomePage() {
         && (!needsReviewOnly || !interviewResults[question.id] || !interviewAnswers[question.id]?.trim())
         && (!interviewSearch.trim() || searchText.includes(interviewSearch.trim().toLowerCase()));
     });
-  const reviewedInterviewCount = interviewQuestions.filter((question) =>
-    Boolean(interviewResults[question.id] && interviewAnswers[question.id]?.trim())
-  ).length;
+  const reviewedInterviewCount = interviewQuestions.filter((question) => {
+    const result = interviewResults[question.id];
+    if (!result) return false;
+    if (question.language) {
+      return submissionHistory.some((submission) => submission.id === question.id);
+    }
+    return Boolean(interviewAnswers[question.id]?.trim());
+  }).length;
   const todayQuestCount = dailyActivity[todayKey]?.length ?? 0;
   const dailyGoalProgress = Math.min(100, (todayQuestCount / dailyGoal) * 100);
   const studyStreak = getCurrentStudyStreak(dailyActivity, todayKey);
@@ -1885,7 +1910,9 @@ export default function HomePage() {
   }, [focusTasks]);
 
   const handleInterviewEvaluation = (question: InterviewQuestion) => {
-    const result = evaluateInterviewAnswer(question, interviewAnswers[question.id] ?? '');
+    const answer = interviewAnswers[question.id] ?? '';
+    if (!answer.trim()) return;
+    const result = evaluateInterviewAnswer(question, answer);
     setInterviewResults((prev) => ({ ...prev, [question.id]: result }));
   };
 
@@ -1938,7 +1965,11 @@ export default function HomePage() {
   };
 
   const submitChallengeForReview = (question: InterviewQuestion) => {
-    const result = evaluateInterviewAnswer(question, interviewAnswers[question.id] ?? '');
+    const language = selectedLanguages[question.id] ?? question.language ?? 'JavaScript';
+    const source = interviewAnswers[question.id] ?? getStarterCode(question, language);
+    if (!isMeaningfulCodingAnswer(question, source, language)) return;
+
+    const result = evaluateInterviewAnswer(question, source);
     const elapsedSeconds = elapsedByChallenge[question.id] ?? 0;
 
     setInterviewResults((prev) => ({ ...prev, [question.id]: result }));
@@ -1948,7 +1979,7 @@ export default function HomePage() {
         submittedAt: new Date().toISOString(),
         elapsedSeconds,
         score: result.score,
-        code: interviewAnswers[question.id] ?? '',
+        code: source,
       },
       ...previous,
     ].slice(0, 100));
@@ -2799,6 +2830,9 @@ export default function HomePage() {
             const starterCode = getStarterCode(interview, editorLanguage);
             const questionSubmissions = submissionHistory.filter((submission) => submission.id === interview.id);
             const isCodingChallenge = Boolean(interview.language);
+            const hasSubmittedResult = isCodingChallenge
+              ? questionSubmissions.length > 0
+              : Boolean(answer.trim()) && Boolean(result);
 
             return (
               <article id={`interview-${interview.id}`} key={interview.id} className="interview-question-card">
@@ -2929,7 +2963,7 @@ export default function HomePage() {
                         type="button"
                         className="interview-action-button"
                         onClick={() => submitChallengeForReview(interview)}
-                        disabled={!answer.trim()}
+                        disabled={!isMeaningfulCodingAnswer(interview, answer, editorLanguage)}
                       >
                         Submit for review
                       </button>
@@ -2952,7 +2986,12 @@ export default function HomePage() {
                       </div>
                     </>
                   ) : (
-                    <button type="button" className="interview-action-button" onClick={() => handleInterviewEvaluation(interview)}>
+                    <button
+                      type="button"
+                      className="interview-action-button"
+                      onClick={() => handleInterviewEvaluation(interview)}
+                      disabled={!answer.trim()}
+                    >
                       Evaluate answer
                     </button>
                   )}
@@ -3015,7 +3054,7 @@ export default function HomePage() {
                   </details>
                 )}
 
-                {result && (
+                {result && hasSubmittedResult && (
                   <div className={`interview-result ${result.score >= 80 ? 'success' : result.score >= 60 ? 'warning' : 'error'}`}>
                     <div className="interview-score-row">
                       <strong>{result.score}%</strong>
