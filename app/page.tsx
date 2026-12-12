@@ -84,6 +84,13 @@ const missions = [
     description: 'Craft accessible interfaces, responsive layouts, and reliable user interactions.',
   },
   {
+    title: 'TypeScript Type Lab',
+    category: 'TypeScript',
+    difficulty: 'Intermediate',
+    xp: 300,
+    description: 'Master inference, unions, generics, and exhaustive type-safe application patterns.',
+  },
+  {
     title: 'System Forge',
     category: 'System Design',
     difficulty: 'Advanced',

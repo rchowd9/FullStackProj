@@ -50,6 +50,7 @@ const categoryIllustrations: Record<string, string> = {
   'Computer Networking': '🌐',
   OOP: '🧩',
   'Frontend Development': '🖥️',
+  TypeScript: '🔷',
   'Cloud Computing': '☁️',
   DevOps: '🚀',
   'Platform Engineering': '🧰',
@@ -255,17 +256,35 @@ function QuestsContent() {
     items: visibleQuests.filter((quest) => quest.category === category),
   }));
 
-  const handleAnswer = (questId: string, answer: string) => {
+  const handleAnswer = async (questId: string, answer: string) => {
     const isNewAttempt = selectedAnswers[questId] !== answer;
     setAttemptCounts((previous) => ({ ...previous, [questId]: (previous[questId] ?? 0) + 1 }));
     setSelectedAnswers((prev) => ({ ...prev, [questId]: answer }));
     setSubmitted((prev) => ({ ...prev, [questId]: true }));
 
     const quest = quests.find((item) => item.id === questId);
-    if (isNewAttempt && quest) {
-      setRecentResults((previous) => [...previous, quest.correctAnswer === answer].slice(-10));
+    let isCorrect = quest?.correctAnswer === answer;
+
+    try {
+      const response = await fetch('/api/quests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ questId, answer }),
+      });
+      if (response.ok) {
+        const result = await response.json() as { isCorrect?: boolean };
+        if (typeof result.isCorrect === 'boolean') {
+          isCorrect = result.isCorrect;
+        }
+      }
+    } catch {
+      // Keep the existing local-first quiz behavior if the API is temporarily unavailable.
     }
-    if (quest?.correctAnswer === answer) {
+
+    if (isNewAttempt) {
+      setRecentResults((previous) => [...previous, isCorrect].slice(-10));
+    }
+    if (isCorrect) {
       setCompletedIds((previous) => previous.includes(questId) ? previous : [...previous, questId]);
       setMissedIds((previous) => previous.filter((id) => id !== questId));
       const today = getLocalDateKey(new Date());
