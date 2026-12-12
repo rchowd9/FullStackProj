@@ -840,6 +840,115 @@ const quests = [
   }
 },
 {
+   id: 'typescript-inferred-types',
+   title: 'Let TypeScript Infer',
+   difficulty: 'Beginner',
+   xp: 180,
+   category: 'TypeScript',
+   concept: 'Type Inference',
+   prompt: 'What is the inferred type of `status` in this TypeScript code?',
+   code: 'const status = "ready";',
+   choices: ['string', '"ready"', 'unknown', 'never'],
+   correctAnswer: '"ready"',
+   explanation: 'A const initialized with a string literal is inferred as the literal type "ready", not the broader mutable string type.',
+   choiceExplanations: {
+     'string': 'A let variable may be widened to string, but const string initialization preserves the literal type.',
+     '"ready"': 'Correct. TypeScript narrows this const to the literal value "ready".',
+     'unknown': 'TypeScript can infer the concrete initialized value without requiring an unknown type.',
+     'never': 'never represents code that cannot complete or values that can never occur, not this string value.'
+   }
+},
+{
+   id: 'typescript-interface-union',
+   title: 'Shape the Response',
+   difficulty: 'Intermediate',
+   xp: 280,
+   category: 'TypeScript',
+   concept: 'Union Types',
+   prompt: 'A loader result is either `{ status: "success"; data: User[] }` or `{ status: "error"; message: string }`. Which pattern safely narrows the union?',
+   choices: ['data.map(...) immediately', 'if (result.status === "success") data.map(...)', 'Use JSON.parse(result)', 'Cast result as User[]'],
+   correctAnswer: 'if (result.status === "success") data.map(...)',
+   explanation: 'Checking the discriminant status lets TypeScript narrow the union and safely expose data only in the success branch.',
+   choiceExplanations: {
+     'data.map(...) immediately': 'The error branch has no data property, so TypeScript should reject this access.',
+     'if (result.status === "success") data.map(...)': 'Correct. The shared status discriminant narrows the result to the success object.',
+     'Use JSON.parse(result)': 'JSON.parse does not provide type narrowing for this object union.',
+     'Cast result as User[]': 'An assertion hides the union and can turn a real runtime mismatch into an unsafe assumption.'
+   }
+},
+{
+   id: 'typescript-generics',
+   title: 'One Function, Many Types',
+   difficulty: 'Intermediate',
+   xp: 300,
+   category: 'TypeScript',
+   concept: 'Generics',
+   prompt: 'Which generic signature preserves the relationship between an input and its output?',
+   choices: ['function first(value: unknown): unknown', 'function first<T>(value: T): T', 'function first(value: any): any', 'function first(value: string[]): string'],
+   correctAnswer: 'function first<T>(value: T): T',
+   explanation: 'A type parameter T links the input and output, preserving the caller-provided type for inference and type checking.',
+   choiceExplanations: {
+     'function first(value: unknown): unknown': 'unknown is safe but loses the specific type relationship.',
+     'function first<T>(value: T): T': 'Correct. T represents the same unknown-at-declaration type in the input and output.',
+     'function first(value: any): any': 'any disables useful checking and does not communicate the relationship.',
+     'function first(value: string[]): string': 'This signature only works for string arrays and does not use generics.'
+   }
+},
+{
+   id: 'typescript-keyof',
+   title: 'Keyed Access',
+   difficulty: 'Advanced',
+   xp: 460,
+   category: 'TypeScript',
+   concept: 'Keyof',
+   prompt: 'Given `const user = { id: 1, name: "Ada" }`, which utility type-safe helper signature lets callers read any existing property?',
+   choices: ['function get<T>(object: T, key: keyof T): T[keyof T]', 'function get(object: object, key: string): unknown', 'function get<T>(object: T, key: keyof T): T', 'function get<T, K>(object: T, key: K): T[K]'],
+   correctAnswer: 'function get<T>(object: T, key: keyof T): T[keyof T]',
+   explanation: 'The key is constrained to keyof T, and T[keyof T] represents the union of values exposed by that object.',
+   choiceExplanations: {
+     'function get<T>(object: T, key: keyof T): T[keyof T]': 'Correct. It accepts only a real key and permits the corresponding value types.',
+     'function get(object: object, key: string): unknown': 'The key can be invalid and the return relationship is lost.',
+     'function get<T>(object: T, key: keyof T): T': 'This narrows the key but incorrectly returns the entire object.',
+     'function get<T, K>(object: T, key: K): T[K]': 'K is unconstrained, so indexing T with arbitrary K is unsafe.'
+   }
+},
+{
+   id: 'typescript-never',
+   title: 'Exhaustive Switch',
+   difficulty: 'Advanced',
+   xp: 500,
+   category: 'TypeScript',
+   concept: 'Exhaustiveness',
+   prompt: 'For a discriminated union, how can a default branch make a switch future-proof against a newly added variant?',
+   choices: ['const impossible: never = state', 'const impossible: unknown = state', 'throw new Error(String(state))', 'Delete the default branch'],
+   correctAnswer: 'const impossible: never = state',
+   explanation: 'Assigning the remaining state to never means an exhaustive switch produces a compile-time error if a union variant is missed.',
+   choiceExplanations: {
+     'const impossible: never = state': 'Correct. A remaining non-never value cannot be assigned to never, revealing an unhandled variant.',
+     'const impossible: unknown = state': 'unknown accepts every value and does not enforce exhaustiveness.',
+     'throw new Error(String(state))': 'This is a reasonable fallback, but it does not itself establish a never-based compile-time check.',
+     'Delete the default branch': 'Removing the fallback may omit runtime and compile-time exhaustiveness handling.'
+   }
+},
+{
+   id: 'typescript-unknown',
+   title: 'Do Not Trust JSON',
+   difficulty: 'Beginner',
+   xp: 200,
+   category: 'TypeScript',
+   concept: 'Unknown',
+   prompt: 'What is the safest default type for a value returned by JSON.parse?',
+   choices: ['unknown', 'any', 'string', 'never'],
+   correctAnswer: 'unknown',
+   explanation: 'JSON.parse can return any JSON-compatible shape, so unknown requires callers to validate or narrow the value before use.',
+   choiceExplanations: {
+     'unknown': 'Correct. It prevents assumptions until runtime validation or narrowing occurs.',
+     'any': 'any bypasses type checking and hides malformed JSON shapes.',
+     'string': 'JSON may produce objects, arrays, numbers, booleans, or null.',
+     'never': 'never claims the parse result cannot exist and is incorrect.'
+   }
+},
+{
   id: 'devops-observability',
   title: 'Signal Before Scale',
   difficulty: 'Intermediate',
@@ -1195,5 +1304,44 @@ export async function GET() {
         [quest.correctAnswer]: quest.explanation,
       },
     })),
+  });
+}
+
+export async function POST(request: Request) {
+  if (request.headers.get('content-length')) {
+    const contentLength = Number(request.headers.get('content-length'));
+    if (Number.isFinite(contentLength) && contentLength > 8_000) {
+      return NextResponse.json({ error: 'Request exceeds the 8 KB limit.' }, { status: 413 });
+    }
+  }
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Request body must be valid JSON.' }, { status: 400 });
+  }
+
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return NextResponse.json({ error: 'Invalid quest answer payload.' }, { status: 400 });
+  }
+
+  const { questId, answer } = body as { questId?: unknown; answer?: unknown };
+  if (typeof questId !== 'string' || typeof answer !== 'string') {
+    return NextResponse.json({ error: 'Provide a quest ID and answer.' }, { status: 400 });
+  }
+
+  const quest = quests.find((item) => item.id === questId);
+  if (!quest) {
+    return NextResponse.json({ error: 'Quest not found.' }, { status: 404 });
+  }
+
+  const isCorrect = quest.correctAnswer === answer;
+  return NextResponse.json({
+    questId,
+    isCorrect,
+    xpAwarded: isCorrect ? quest.xp : 0,
+    correctAnswer: quest.correctAnswer,
+    explanation: quest.explanation,
   });
 }
