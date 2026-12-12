@@ -319,6 +319,91 @@ ORDER BY month;$$,
   )
 ON CONFLICT (id) DO NOTHING;
 
+INSERT INTO quests (
+  id, title, difficulty, xp, category, concept, prompt, choices,
+  correct_answer, explanation, choice_explanations
+) VALUES
+  (
+    'typescript-inferred-types',
+    'Let TypeScript Infer',
+    'Beginner',
+    180,
+    'TypeScript',
+    'Type Inference',
+    'What is the inferred type of `status` in `const status = "ready";`?',
+    '["string", "\"ready\"", "unknown", "never"]'::jsonb,
+    '"ready"',
+    'A const initialized with a string literal is inferred as the literal type "ready", not the broader mutable string type.',
+    '{"string":"A let variable may be widened to string, but const string initialization preserves the literal type.","\"ready\"":"Correct. TypeScript narrows this const to the literal value ready.","unknown":"TypeScript can infer the concrete initialized value without requiring an unknown type.","never":"never represents code that cannot complete or values that can never occur."}'::jsonb
+  ),
+  (
+    'typescript-interface-union',
+    'Shape the Response',
+    'Intermediate',
+    280,
+    'TypeScript',
+    'Union Types',
+    'A result is either a success with data or an error with a message. Which pattern safely narrows the union?',
+    '["data.map(...) immediately", "if (result.status === \"success\") data.map(...)", "Use JSON.parse(result)", "Cast result as User[]"]'::jsonb,
+    'if (result.status === "success") data.map(...)',
+    'Checking the discriminant status lets TypeScript narrow the union and safely expose data only in the success branch.',
+    '{"data.map(...) immediately":"The error branch has no data property, so TypeScript rejects this access.","if (result.status === \"success\") data.map(...)":"Correct. The shared status discriminant narrows the result to the success object.","Use JSON.parse(result)":"JSON.parse does not provide type narrowing for this object union.","Cast result as User[]":"An assertion can hide a runtime mismatch instead of validating it."}'::jsonb
+  ),
+  (
+    'typescript-generics',
+    'One Function, Many Types',
+    'Intermediate',
+    300,
+    'TypeScript',
+    'Generics',
+    'Which generic signature preserves the relationship between an input and its output?',
+    '["function first(value: unknown): unknown", "function first<T>(value: T): T", "function first(value: any): any", "function first(value: string[]): string"]'::jsonb,
+    'function first<T>(value: T): T',
+    'A type parameter T links the input and output, preserving the caller-provided type for inference and type checking.',
+    '{"function first(value: unknown): unknown":"unknown is safe but loses the specific type relationship.","function first<T>(value: T): T":"Correct. T represents the same unknown-at-declaration type in the input and output.","function first(value: any): any":"any disables useful checking and does not communicate the relationship.","function first(value: string[]): string":"This signature only works for string arrays and does not use generics."}'::jsonb
+  ),
+  (
+    'typescript-keyof',
+    'Keyed Access',
+    'Advanced',
+    460,
+    'TypeScript',
+    'Keyof',
+    'Which helper signature lets callers read a real property from an object and preserve a safe return type?',
+    '["function get<T>(object: T, key: keyof T): T[keyof T]", "function get(object: object, key: string): unknown", "function get<T>(object: T, key: keyof T): T", "function get<T, K>(object: T, key: K): T[K]"]'::jsonb,
+    'function get<T>(object: T, key: keyof T): T[keyof T]',
+    'The key is constrained to keyof T, and T[keyof T] represents the union of values exposed by that object.',
+    '{"function get<T>(object: T, key: keyof T): T[keyof T]":"Correct. It accepts only a real key and permits the corresponding value types.","function get(object: object, key: string): unknown":"The key can be invalid and the return relationship is lost.","function get<T>(object: T, key: keyof T): T":"This narrows the key but incorrectly returns the entire object.","function get<T, K>(object: T, key: K): T[K]":"K is unconstrained, so indexing T with arbitrary K is unsafe."}'::jsonb
+  ),
+  (
+    'typescript-never',
+    'Exhaustive Switch',
+    'Advanced',
+    500,
+    'TypeScript',
+    'Exhaustiveness',
+    'How can a default branch make a discriminated-union switch catch newly added variants at compile time?',
+    '["const impossible: never = state", "const impossible: unknown = state", "throw new Error(String(state))", "Delete the default branch"]'::jsonb,
+    'const impossible: never = state',
+    'Assigning the remaining state to never means an exhaustive switch produces a compile-time error if a union variant is missed.',
+    '{"const impossible: never = state":"Correct. A remaining non-never value cannot be assigned to never.","const impossible: unknown = state":"unknown accepts every value and does not enforce exhaustiveness.","throw new Error(String(state))":"This is a useful fallback, but it does not itself establish a never-based compile-time check.","Delete the default branch":"Removing the fallback omits runtime and compile-time exhaustiveness handling."}'::jsonb
+  ),
+  (
+    'typescript-unknown',
+    'Do Not Trust JSON',
+    'Beginner',
+    200,
+    'TypeScript',
+    'Unknown',
+    'What is the safest default type for a value returned by JSON.parse?',
+    '["unknown", "any", "string", "never"]'::jsonb,
+    'unknown',
+    'JSON.parse can return any JSON-compatible shape, so unknown requires callers to validate or narrow the value before use.',
+    '{"unknown":"Correct. It prevents assumptions until runtime validation or narrowing occurs.","any":"any bypasses type checking and hides malformed JSON shapes.","string":"JSON may produce objects, arrays, numbers, booleans, or null.","never":"never claims the parse result cannot exist and is incorrect."}'::jsonb
+  )
+ON CONFLICT (id) DO UPDATE
+SET choice_explanations = EXCLUDED.choice_explanations;
+
 INSERT INTO leaderboard_entries (learner_name, xp, streak, badge) VALUES
   ('Byte Knight', 12450, 9, 'Logic Legend'),
   ('Pixel Sage', 11680, 7, 'Bug Slayer'),
