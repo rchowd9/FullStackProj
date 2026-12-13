@@ -949,6 +949,141 @@ const quests = [
    }
 },
 {
+  id: 'typescript-pick',
+  title: 'Select Object Properties',
+  difficulty: 'Intermediate',
+  xp: 320,
+  category: 'TypeScript',
+  concept: 'Utility Types',
+  prompt: 'Which implementation of MyPick<T, K> creates an object type containing only keys from K?',
+  code: 'interface User {\n  id: number;\n  name: string;\n  email: string;\n}',
+  choices: [
+    'type MyPick<T, K> = { [P in keyof T]: T[P] };',
+    'type MyPick<T, K extends keyof T> = { [P in K]: T[P] };',
+    'type MyPick<T, K extends keyof T> = Omit<T, K>;',
+    'type MyPick<T, K> = T[K];'
+  ],
+  correctAnswer: 'type MyPick<T, K extends keyof T> = { [P in K]: T[P] };',
+  explanation: 'Mapped types iterate over the selected keys K, and T[P] copies each corresponding property type.',
+  choiceExplanations: {
+    'type MyPick<T, K> = { [P in keyof T]: T[P] };': 'This implementation keeps every key of T instead of limiting the result to K.',
+    'type MyPick<T, K extends keyof T> = { [P in K]: T[P] };': 'Correct. K is constrained to keys of T and P is mapped over only those keys.',
+    'type MyPick<T, K extends keyof T> = Omit<T, K>;': 'Omit removes K, so this produces the opposite result.',
+    'type MyPick<T, K> = T[K];': 'K is not constrained and T[K] represents a union of selected property values, not an object type.'
+  }
+},
+{
+  id: 'typescript-omit',
+  title: 'Exclude Object Properties',
+  difficulty: 'Intermediate',
+  xp: 330,
+  category: 'TypeScript',
+  concept: 'Utility Types',
+  prompt: 'Which implementation removes every key in K from an object type T?',
+  choices: [
+    'type MyOmit<T, K extends PropertyKey> = { [P in keyof T]: P extends K ? never : T[P] };',
+    'type MyOmit<T, K extends PropertyKey> = { [P in keyof T as P extends K ? never : P]: T[P] };',
+    'type MyOmit<T, K extends keyof T> = Pick<T, K>;',
+    'type MyOmit<T, K> = Extract<keyof T, K>;'
+  ],
+  correctAnswer: 'type MyOmit<T, K extends PropertyKey> = { [P in keyof T as P extends K ? never : P]: T[P] };',
+  explanation: 'A key remapping with never removes matching properties while preserving all of the other property keys and types.',
+  choiceExplanations: {
+    'type MyOmit<T, K extends PropertyKey> = { [P in keyof T]: P extends K ? never : T[P] };': 'Changing a property value to never does not remove the property key.',
+    'type MyOmit<T, K extends PropertyKey> = { [P in keyof T as P extends K ? never : P]: T[P] };': 'Correct. Remapping matching keys to never excludes them from the result.',
+    'type MyOmit<T, K extends keyof T> = Pick<T, K>;': 'Pick keeps K instead of excluding it.',
+    'type MyOmit<T, K> = Extract<keyof T, K>;': 'Extract produces keys shared with K rather than an object type with those keys removed.'
+  }
+},
+{
+  id: 'typescript-extract',
+  title: 'Extract Matching Union Members',
+  difficulty: 'Intermediate',
+  xp: 340,
+  category: 'TypeScript',
+  concept: 'Conditional Types',
+  prompt: 'What does this custom Extract implementation return for MyExtract<string | number | boolean, string | number>?',
+  code: 'type MyExtract<T, U> = T extends U ? T : never;',
+  choices: ['boolean', 'string | number', 'string | number | boolean', 'never'],
+  correctAnswer: 'string | number',
+  explanation: 'Conditional types distribute over a union when T is a naked type parameter, so matching members are retained while boolean is excluded.',
+  choiceExplanations: {
+    'boolean': 'boolean does not extend string | number.',
+    'string | number': 'Correct. Both string and number extend the constraint union.',
+    'string | number | boolean': 'The boolean member is excluded because it is not assignable to string | number.',
+    'never': 'never would mean every union member failed, which is not the case.'
+  }
+},
+{
+  id: 'typescript-union-intersection',
+  title: 'Convert a Union to an Intersection',
+  difficulty: 'Advanced',
+  xp: 520,
+  category: 'TypeScript',
+  concept: 'Advanced Conditional Types',
+  prompt: 'Which signature correctly creates an intersection from each member of a union T?',
+  choices: [
+    'type UnionToIntersection<T> = T;',
+    'type UnionToIntersection<T> = (T extends unknown ? (value: T) => void : never) extends (value: infer I) => void ? I : never;',
+    'type UnionToIntersection<T> = Extract<T, object>;',
+    'type UnionToIntersection<T> = T extends object ? keyof T : never;'
+  ],
+  correctAnswer: 'type UnionToIntersection<T> = (T extends unknown ? (value: T) => void : never) extends (value: infer I) => void ? I : never;',
+  explanation: 'Wrapping each union member in a function parameter and inferring that parameter from a contravariant position causes TypeScript to combine the members.',
+  choiceExplanations: {
+    'type UnionToIntersection<T> = T;': 'This preserves the union rather than converting it.',
+    'type UnionToIntersection<T> = (T extends unknown ? (value: T) => void : never) extends (value: infer I) => void ? I : never;': 'Correct. Function parameter inference combines the distributed union members into an intersection.',
+    'type UnionToIntersection<T> = Extract<T, object>;': 'Extract filters a union but does not convert it to an intersection.',
+    'type UnionToIntersection<T> = T extends object ? keyof T : never;': 'This produces a key union rather than merging the object shapes.'
+  }
+},
+{
+  id: 'typescript-required-keys',
+  title: 'Find Required Property Keys',
+  difficulty: 'Advanced',
+  xp: 480,
+  category: 'TypeScript',
+  concept: 'Key Remapping',
+  prompt: 'Which implementation extracts the required keys from a type T?',
+  choices: [
+    'type GetRequiredKeys<T> = { [K in keyof T]-?: {} extends Pick<T, K> ? never : K }[keyof T];',
+    'type GetRequiredKeys<T> = { [K in keyof T]: T[K] }[keyof T];',
+    'type GetRequiredKeys<T> = keyof T;',
+    'type GetRequiredKeys<T> = { [K in keyof T]-?: {} extends Pick<T, K> ? K : never }[keyof T];'
+  ],
+  correctAnswer: 'type GetRequiredKeys<T> = { [K in keyof T]-?: {} extends Pick<T, K> ? never : K }[keyof T];',
+  explanation: 'An empty object is assignable to an optional property shape, so required keys are those for which that check is false.',
+  choiceExplanations: {
+    'type GetRequiredKeys<T> = { [K in keyof T]-?: {} extends Pick<T, K> ? never : K }[keyof T];': 'Correct. This maps each required key to itself and optional keys to never.',
+    'type GetRequiredKeys<T> = { [K in keyof T]: T[K] }[keyof T];': 'This produces value types, not property keys.',
+    'type GetRequiredKeys<T> = keyof T;': 'keyof T includes both required and optional properties.',
+    'type GetRequiredKeys<T> = { [K in keyof T]-?: {} extends Pick<T, K> ? K : never }[keyof T];': 'This extracts optional keys instead of required keys.'
+  }
+},
+{
+  id: 'typescript-optional-keys',
+  title: 'Find Optional Property Keys',
+  difficulty: 'Advanced',
+  xp: 480,
+  category: 'TypeScript',
+  concept: 'Key Remapping',
+  prompt: 'Which implementation extracts the optional keys from a type T?',
+  choices: [
+    'type GetOptionalKeys<T> = { [K in keyof T]-?: {} extends Pick<T, K> ? K : never }[keyof T];',
+    'type GetOptionalKeys<T> = { [K in keyof T]-?: {} extends Pick<T, K> ? never : K }[keyof T];',
+    'type GetOptionalKeys<T> = keyof T;',
+    'type GetOptionalKeys<T> = { [K in keyof T]: T[K] }[keyof T];'
+  ],
+  correctAnswer: 'type GetOptionalKeys<T> = { [K in keyof T]-?: {} extends Pick<T, K> ? K : never }[keyof T];',
+  explanation: 'Because an empty object is assignable to a shape containing only optional properties, the {} check identifies optional keys.',
+  choiceExplanations: {
+    'type GetOptionalKeys<T> = { [K in keyof T]-?: {} extends Pick<T, K> ? K : never }[keyof T];': 'Correct. Optional keys remain, while required keys are replaced with never.',
+    'type GetOptionalKeys<T> = { [K in keyof T]-?: {} extends Pick<T, K> ? never : K }[keyof T];': 'This implementation extracts required keys.',
+    'type GetOptionalKeys<T> = keyof T;': 'keyof T includes both required and optional properties.',
+    'type GetOptionalKeys<T> = { [K in keyof T]: T[K] }[keyof T];': 'This produces value types rather than property keys.'
+  }
+},
+{
   id: 'devops-observability',
   title: 'Signal Before Scale',
   difficulty: 'Intermediate',
