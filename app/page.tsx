@@ -1450,6 +1450,7 @@ ORDER BY p.id;`,
 ];
 
 const normalizeText = (value: string) => value.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+const checklistStopWords = new Set(['a', 'an', 'and', 'as', 'by', 'each', 'for', 'handle', 'in', 'it', 'keep', 'of', 'or', 'return', 'the', 'to', 'use', 'using', 'when']);
 const interviewQuestionIds = new Set(interviewQuestions.map((question) => question.id));
 const codingQuestionIds = new Set(interviewQuestions.filter((question) => question.language).map((question) => question.id));
 const isCodingLanguage = (value: unknown): value is CodingLanguage =>
@@ -1589,6 +1590,24 @@ const getCodingLanguages = (question: InterviewQuestion) =>
 const getStarterCode = (question: InterviewQuestion, language: CodingLanguage) =>
   codingStarterVariants[question.id]?.[language] ?? question.starterCode ?? '';
 
+const stripCodeComments = (source: string, language: CodingLanguage) => {
+  const withoutBlockComments = source
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/<!--[\s\S]*?-->/g, '');
+
+  if (language === 'Python' || language === 'R') {
+    return withoutBlockComments.replace(/(^|\s)#.*$/gm, '$1');
+  }
+  if (language === 'SQL') {
+    return withoutBlockComments.replace(/(^|\s)--.*$/gm, '$1');
+  }
+  if (language === 'PHP') {
+    return withoutBlockComments.replace(/(^|\s)(?:\/\/|#).*$/gm, '$1');
+  }
+  if (language === 'HTML' || language === 'CSS') return withoutBlockComments;
+  return withoutBlockComments.replace(/(^|\s)\/\/.*$/gm, '$1');
+};
+
 const isInterviewResult = (value: unknown): value is InterviewResult =>
   typeof value === 'object'
   && value !== null
@@ -1636,13 +1655,39 @@ const evaluateInterviewAnswer = (question: InterviewQuestion, response: string) 
     };
   }
 
-  const matchedKeywords = question.keywords.filter((keyword) => normalizedResponse.includes(normalizeText(keyword)));
+  const rubricResponse = question.language
+    ? stripCodeComments(trimmed, question.language)
+    : trimmed;
+  const normalizedRubricResponse = normalizeText(rubricResponse);
+  const expectedFunctionName = question.language
+    ? question.question.match(/\b(?:implement|write|create|define)\s+([A-Za-z_]\w*)\s*\(/i)?.[1]
+    : undefined;
+  if (
+    expectedFunctionName
+    && !new RegExp(`\\b${expectedFunctionName}\\s*\\(`, 'i').test(rubricResponse)
+  ) {
+    return {
+      score: 0,
+      label: 'Wrong function',
+      feedback: `Expected function "${expectedFunctionName}" was not found. Implement the function named in the prompt before submitting.`,
+      answer: question.idealAnswer,
+    };
+  }
+
+  const matchedKeywords = question.keywords.filter((keyword) =>
+    normalizedRubricResponse.includes(normalizeText(keyword))
+  );
   const matchedChecklist = question.checklist.filter((item) =>
-    item
+    (() => {
+      const terms = item
       .split(/[\s,]+/)
       .map(normalizeText)
-      .filter((term) => term.length >= 3)
-      .some((term) => normalizedResponse.includes(term))
+      .filter((term) => term.length >= 3 && !checklistStopWords.has(term));
+      const matchedTerms = terms.filter((term) =>
+        new RegExp(`\\b${term}\\b`).test(normalizedRubricResponse)
+      ).length;
+      return matchedTerms >= Math.min(2, terms.length);
+    })()
   );
   const keywordCoverage = question.keywords.length
     ? (matchedKeywords.length / question.keywords.length) * 100
@@ -1652,11 +1697,16 @@ const evaluateInterviewAnswer = (question: InterviewQuestion, response: string) 
     : 0;
   const hasStructure = question.language
     ? question.language === 'SQL'
-      ? /\b(?:select|from|with)\b/i.test(trimmed)
-      : /(?:\breturn\b|\bfunction\b|\bdef\b|\bfor\b|\bif\b|=>)/i.test(trimmed)
-    : /(first|next|then|finally|because|for example|in summary|if|when)/i.test(trimmed);
+      ? /\b(?:select|from|with)\b/i.test(rubricResponse)
+      : /(?:\breturn\b|\bfunction\b|\bdef\b|\bfor\b|\bif\b|=>)/i.test(rubricResponse)
+    : /(first|next|then|finally|because|for example|in summary|if|when)/i.test(rubricResponse);
   const completeness = (keywordCoverage * 0.7) + (checklistCoverage * 0.3);
-  const score = Math.min(100, Math.round(completeness + (hasStructure ? 8 : 0) + (trimmed.length > 160 && completeness >= 40 ? 4 : 0)));
+  const hasTaskEvidence = matchedKeywords.length > 0 || matchedChecklist.length > 0;
+  const score = Math.min(100, Math.round(
+    completeness
+      + (hasTaskEvidence && hasStructure ? 8 : 0)
+      + (hasTaskEvidence && rubricResponse.length > 160 && completeness >= 40 ? 4 : 0)
+  ));
 
   const label = question.language
     ? score >= 85 ? 'Strong rubric match' : score >= 65 ? 'Good rubric match' : 'Review the implementation'
