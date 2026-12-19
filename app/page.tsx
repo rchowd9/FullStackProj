@@ -1973,7 +1973,8 @@ export default function HomePage() {
   const handleInterviewEvaluation = (question: InterviewQuestion) => {
     const answer = interviewAnswers[question.id] ?? '';
     if (!answer.trim()) return;
-    const result = evaluateInterviewAnswer(question, answer);
+    const language = selectedLanguages[question.id] ?? question.language ?? 'JavaScript';
+    const result = evaluateInterviewAnswer(question, answer, language);
     setInterviewResults((prev) => ({ ...prev, [question.id]: result }));
   };
 
