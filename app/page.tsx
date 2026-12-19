@@ -1621,7 +1621,11 @@ const isInterviewResult = (value: unknown): value is InterviewResult =>
   && 'answer' in value
   && typeof value.answer === 'string';
 
-const evaluateInterviewAnswer = (question: InterviewQuestion, response: string) => {
+const evaluateInterviewAnswer = (
+  question: InterviewQuestion,
+  response: string,
+  language: CodingLanguage,
+) => {
   const trimmed = response.trim();
 
   if (!trimmed) {
@@ -1635,7 +1639,7 @@ const evaluateInterviewAnswer = (question: InterviewQuestion, response: string) 
 
   const normalizedResponse = normalizeText(trimmed);
   const starterVariants = [
-    getStarterCode(question, question.language ?? 'Python'),
+    getStarterCode(question, language),
     ...Object.values(codingStarterVariants[question.id] ?? {}),
   ];
   const hasOnlyStarterCode = starterVariants.some((starterCode) => {
@@ -1656,7 +1660,7 @@ const evaluateInterviewAnswer = (question: InterviewQuestion, response: string) 
   }
 
   const rubricResponse = question.language
-    ? stripCodeComments(trimmed, question.language)
+    ? stripCodeComments(trimmed, language)
     : trimmed;
   const normalizedRubricResponse = normalizeText(rubricResponse);
   const expectedFunctionName = question.language
@@ -2026,7 +2030,7 @@ export default function HomePage() {
     const source = interviewAnswers[question.id] ?? getStarterCode(question, language);
     if (!isMeaningfulCodingAnswer(question, source, language)) return;
 
-    const result = evaluateInterviewAnswer(question, source);
+    const result = evaluateInterviewAnswer(question, source, language);
     const elapsedSeconds = elapsedByChallenge[question.id] ?? 0;
 
     setInterviewResults((prev) => ({ ...prev, [question.id]: result }));
