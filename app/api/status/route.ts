@@ -1,8 +1,6 @@
 import { Hono } from 'hono';
 import { handle } from 'hono/vercel';
 
-export const runtime = 'edge';
-
 const api = new Hono().get('*', (context) => {
   return context.json({
     service: 'code-quest-api',
