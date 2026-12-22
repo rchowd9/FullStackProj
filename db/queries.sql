@@ -109,3 +109,24 @@ LEFT JOIN learner_progress lp
  AND lp.updated_at < (calendar.activity_date + 1)::timestamptz
 GROUP BY calendar.activity_date
 ORDER BY calendar.activity_date;
+
+-- 8) Fetch coding challenges by language and difficulty for the interview lab.
+SELECT
+  id,
+  mission,
+  title,
+  language,
+  difficulty,
+  acceptance,
+  time_complexity,
+  space_complexity
+FROM coding_challenges
+WHERE (:language IS NULL OR language = :language)
+  AND (:difficulty IS NULL OR difficulty = :difficulty)
+ORDER BY
+  CASE difficulty
+    WHEN 'Easy' THEN 1
+    WHEN 'Medium' THEN 2
+    WHEN 'Hard' THEN 3
+  END,
+  title;

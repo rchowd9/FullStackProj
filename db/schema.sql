@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS coding_challenges (
   id VARCHAR(120) PRIMARY KEY,
   mission VARCHAR(120) NOT NULL,
   title VARCHAR(160) NOT NULL,
-  language VARCHAR(30) NOT NULL CHECK (language IN ('Python', 'JavaScript', 'Java', 'C++', 'SQL')),
+  language VARCHAR(30) NOT NULL CHECK (language IN ('Python', 'JavaScript', 'Java', 'C++', 'C#', 'Kotlin', 'R', 'SQL')),
   difficulty VARCHAR(30) NOT NULL CHECK (difficulty IN ('Easy', 'Medium', 'Hard')),
   prompt TEXT NOT NULL,
   starter_code TEXT NOT NULL,

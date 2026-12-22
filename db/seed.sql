@@ -316,6 +316,92 @@ ORDER BY month;$$,
     'O(n + g log g) expected',
     'O(g)',
     'n is the number of qualifying orders and g is the number of months returned. The database may use an index for the timestamp range; actual plans and costs depend on data and statistics.'
+  ),
+  (
+    'csharp-valid-anagram',
+    'C# · Coding',
+    'Valid Anagram',
+    'C#',
+    'Easy',
+    'Implement IsAnagram(string left, string right). Return true only when both strings contain exactly the same character counts.',
+    E'static bool IsAnagram(string left, string right) {\n    // Compare character counts.\n}',
+    $$static bool IsAnagram(string left, string right) {
+  if (left.Length != right.Length) return false;
+  var counts = new Dictionary<char, int>();
+  foreach (char character in left) {
+    counts.TryGetValue(character, out int count);
+    counts[character] = count + 1;
+  }
+  foreach (char character in right) {
+    if (!counts.TryGetValue(character, out int count)) return false;
+    if (count == 1) counts.Remove(character);
+    else counts[character] = count - 1;
+  }
+  return counts.Count == 0;
+}$$,
+    '[{"input":"listen, silent","output":"true"},{"input":"hello, world","output":"false"}]'::jsonb,
+    '["Compare string lengths","Count left characters","Consume right character counts","Handle unmatched characters"]'::jsonb,
+    '["dictionary","trygetvalue","foreach","character","count"]'::jsonb,
+    '["C#","Hash Map","Strings"]'::jsonb,
+    'Count characters in the left string, then decrement counts for the right string.',
+    '96.1%',
+    'O(n)',
+    'O(k)',
+    'n is the string length and k is the number of distinct characters stored.'
+  ),
+  (
+    'kotlin-safe-run-length',
+    'Kotlin · Coding',
+    'Run-Length Encode',
+    'Kotlin',
+    'Medium',
+    'Implement runLengthEncode(text: String): String. Encode consecutive character runs as a character followed by its count.',
+    E'fun runLengthEncode(text: String): String {\n    // Group consecutive characters and append their counts.\n}',
+    $$fun runLengthEncode(text: String): String {
+  if (text.isEmpty()) return ""
+  val encoded = StringBuilder()
+  var index = 0
+  while (index < text.length) {
+    val character = text[index]
+    var count = 1
+    while (index + count < text.length && text[index + count] == character) count++
+    encoded.append(character).append(count)
+    index += count
+  }
+  return encoded.toString()
+}$$,
+    '[{"input":"aaabbc","output":"a3b2c1"},{"input":"x","output":"x1"}]'::jsonb,
+    '["Handle an empty string","Count consecutive runs","Preserve character order","Append one character and count per run"]'::jsonb,
+    '["isempty","stringbuilder","while","count","append"]'::jsonb,
+    '["Kotlin","Strings","Loops"]'::jsonb,
+    'Scan once and append the character and count when each consecutive run ends.',
+    '88.4%',
+    'O(n)',
+    'O(n)',
+    'n is the input length and the encoded result is at most proportional to n.'
+  ),
+  (
+    'r-missing-median',
+    'R · Coding',
+    'Safe Median',
+    'R',
+    'Easy',
+    'Implement safe_median(values) in R. Ignore NA values and return NA_real_ when no numeric observations remain.',
+    E'safe_median <- function(values) {\n  # Remove missing values and calculate the median.\n}',
+    $$safe_median <- function(values) {
+  clean_values <- values[!is.na(values)]
+  if (length(clean_values) == 0) return(NA_real_)
+  median(clean_values)
+}$$,
+    '[{"input":"c(3, NA, 1, 2)","output":"2"},{"input":"c(NA, NA)","output":"NA"}]'::jsonb,
+    '["Remove NA values","Handle an all-missing vector","Return a numeric missing value","Calculate the median"]'::jsonb,
+    '["is.na","length","NA_real_","median","vector"]'::jsonb,
+    '["R","Vectors","Missing Values"]'::jsonb,
+    'Filter missing values before calculating the median and handle an empty result explicitly.',
+    '92.6%',
+    'O(n log n)',
+    'O(n)',
+    'n is the number of observations; filtering is linear and median sorting may add O(n log n).'
   )
 ON CONFLICT (id) DO NOTHING;
 

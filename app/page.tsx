@@ -872,6 +872,117 @@ function format_greeting(string $name): string {
     },
   },
   {
+    id: 'csharp-valid-anagram',
+    mission: 'C# · Coding',
+    language: 'C#',
+    difficulty: 'Easy',
+    acceptance: '96.1%',
+    tags: ['Hash Map', 'Strings'],
+    hint: 'Count characters in each string, accounting for case and whitespace exactly as provided.',
+    question: 'Implement IsAnagram(string left, string right) in C#. Return true when both strings contain exactly the same character counts, and false otherwise.',
+    idealAnswer: `static bool IsAnagram(string left, string right) {
+    if (left.Length != right.Length) return false;
+
+    var counts = new Dictionary<char, int>();
+    foreach (char character in left) {
+        counts.TryGetValue(character, out int count);
+        counts[character] = count + 1;
+    }
+
+    foreach (char character in right) {
+        if (!counts.TryGetValue(character, out int count)) return false;
+        if (count == 1) counts.Remove(character);
+        else counts[character] = count - 1;
+    }
+    return counts.Count == 0;
+}`,
+    starterCode: `static bool IsAnagram(string left, string right) {
+    // Return true only when the character counts match.
+}`,
+    examples: [
+      { input: '"listen", "silent"', output: 'true' },
+      { input: '"hello", "world"', output: 'false' },
+    ],
+    checklist: ['Compare input lengths', 'Count left characters', 'Consume right character counts', 'Handle unmatched characters'],
+    keywords: ['Dictionary', 'TryGetValue', 'foreach', 'character', 'count'],
+    complexity: {
+      time: 'O(n)',
+      space: 'O(k)',
+      notes: 'n is the string length and k is the number of distinct characters stored.',
+    },
+  },
+  {
+    id: 'kotlin-safe-run-length',
+    mission: 'Kotlin · Coding',
+    language: 'Kotlin',
+    difficulty: 'Medium',
+    acceptance: '88.4%',
+    tags: ['Strings', 'Loops'],
+    hint: 'Use run-length encoding to group consecutive equal characters, while preserving the original order.',
+    question: 'Implement runLengthEncode(text: String): String in Kotlin. Replace consecutive repeated characters with a character followed by its count; for example, "aaabbc" becomes "a3b2c1".',
+    idealAnswer: `fun runLengthEncode(text: String): String {
+    if (text.isEmpty()) return ""
+
+    val encoded = StringBuilder()
+    var index = 0
+    while (index < text.length) {
+        val character = text[index]
+        var count = 1
+        while (index + count < text.length && text[index + count] == character) {
+            count++
+        }
+        encoded.append(character).append(count)
+        index += count
+    }
+    return encoded.toString()
+}`,
+    starterCode: `fun runLengthEncode(text: String): String {
+    // Group consecutive characters and append their counts.
+}`,
+    examples: [
+      { input: '"aaabbc"', output: '"a3b2c1"' },
+      { input: '"x"', output: '"x1"' },
+    ],
+    checklist: ['Handle an empty string', 'Count consecutive runs', 'Preserve character order', 'Append one character and count per run'],
+    keywords: ['isEmpty', 'StringBuilder', 'while', 'count', 'append'],
+    complexity: {
+      time: 'O(n)',
+      space: 'O(n)',
+      notes: 'n is the input length and the result is at most proportional to n.',
+    },
+  },
+  {
+    id: 'r-missing-median',
+    mission: 'R · Coding',
+    language: 'R',
+    difficulty: 'Easy',
+    acceptance: '92.6%',
+    tags: ['Vectors', 'Missing Values'],
+    hint: 'Remove missing values with na.rm, then call median only on the remaining numeric values.',
+    question: 'Implement safe_median(values) in R. Ignore NA values and return NA_real_ when no numeric observations remain.',
+    idealAnswer: `safe_median <- function(values) {
+  clean_values <- values[!is.na(values)]
+  if (length(clean_values) == 0) {
+    return(NA_real_)
+  }
+  median(clean_values)
+}`,
+    starterCode: `safe_median <- function(values) {
+  # Remove missing values and calculate the median.
+}`,
+    examples: [
+      { input: 'c(3, NA, 1, 2)', output: '2' },
+      { input: 'c(NA, NA)', output: 'NA' },
+    ],
+    checklist: ['Remove NA values', 'Handle an all-missing vector', 'Return a numeric missing value', 'Calculate the median'],
+    keywords: ['is.na', 'length', 'NA_real_', 'median', 'vector'],
+    complexity: {
+      time: 'O(n log n)',
+      space: 'O(n)',
+      notes: 'n is the number of observations; filtering is linear and median sorting may add O(n log n).',
+    },
+  },
+  {
     id: 'sql-customer-spend',
     mission: 'SQL · Coding',
     language: 'SQL',
