@@ -2976,7 +2976,7 @@ export default function HomePage() {
           </div>
           <span className="panel-badge panel-badge-alt">{interviewQuestions.length} skill drills</span>
         </div>
-        <p className="interview-intro">Practice interview explanations and solve coding challenges in a syntax-aware editor. Submissions are checked with a text-based rubric, not executed.</p>
+        <p className="interview-intro">Practice interview explanations and solve coding challenges in a syntax-aware editor. Coding submissions are run against automated test cases.</p>
         <div className="interview-progress" aria-live="polite">
           <strong>{reviewedInterviewCount}/{interviewQuestions.length}</strong>
           <span>prompts reviewed</span>
@@ -3170,7 +3170,7 @@ export default function HomePage() {
                         onClick={() => submitChallengeForReview(interview)}
                         disabled={!isMeaningfulCodingAnswer(interview, answer, editorLanguage)}
                       >
-                        Submit for review
+                        Submit
                       </button>
                       <div className="challenge-timer" role="group" aria-label={`${editorLanguage} challenge timer`}>
                         <span aria-live="off">{formatDuration(elapsedByChallenge[interview.id] ?? 0)}</span>
@@ -3250,7 +3250,7 @@ export default function HomePage() {
                       {questionSubmissions.slice(0, 5).map((submission, submissionIndex) => (
                         <li key={`${submission.submittedAt}-${submissionIndex}`}>
                           <span>{submission.submittedAt.slice(0, 16).replace('T', ' ')} UTC</span>
-                          <strong>{submission.score}% rubric</strong>
+                          <strong>{submission.score}% judged</strong>
                           <small>{formatDuration(submission.elapsedSeconds)} elapsed</small>
                           <pre><code>{submission.code}</code></pre>
                         </li>
