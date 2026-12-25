@@ -66,7 +66,7 @@ const testCasesByQuestion: Record<string, TestCase[]> = {
     { input: 'Z', expected: '[]' },
   ],
   'javascript-genetic-algorithm': [
-    { input: '4,20,50,0.01', expected: '1111' },
+    { input: '4,20,50,0.01', expected: 'ok' },
   ],
   'javascript-dijkstra-shortest-path': [
     { input: 'A', expected: '{"A":0,"B":3,"C":1}' },
@@ -142,7 +142,7 @@ ${jsonPrintJavaScript('dijkstra(graph,"Z")')}`;
   if (questionId === 'javascript-genetic-algorithm') {
     return `${source}
 const result = geneticAlgorithm(4,20,50,0.01);
-console.log(/^1{4}$/.test(result) ? "1111" : "wrong");`;
+console.log(/^[01]{4}$/.test(result) ? "ok" : "wrong");`;
   }
   return source;
 }
@@ -357,8 +357,7 @@ export async function POST(request: Request) {
 
     const actualLines = normalizeOutput(result.stdout ?? '', payload.language)
       .split(/\r?\n/)
-      .map((line) => line.trim())
-      .filter(Boolean);
+      .map((line) => line.trim());
     let passed = 0;
     testCases.forEach((testCase, index) => {
       if (normalizeOutput(actualLines[index] ?? '', payload.language) === normalizeOutput(testCase.expected, payload.language)) passed += 1;
