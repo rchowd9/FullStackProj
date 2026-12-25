@@ -2137,13 +2137,45 @@ export default function HomePage() {
     }
   };
 
-  const submitChallengeForReview = (question: InterviewQuestion) => {
+  const submitChallengeForReview = async (question: InterviewQuestion) => {
     const language = selectedLanguages[question.id] ?? question.language ?? 'JavaScript';
     const source = interviewAnswers[question.id] ?? getStarterCode(question, language);
     if (!isMeaningfulCodingAnswer(question, source, language)) return;
 
-    const result = evaluateInterviewAnswer(question, source, language);
     const elapsedSeconds = elapsedByChallenge[question.id] ?? 0;
+    let result: InterviewResult;
+
+    try {
+      const response = await fetch('/api/judge', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ questionId: question.id, language, source }),
+      });
+      const payload = await response.json() as Record<string, unknown>;
+      if (!response.ok || typeof payload.error === 'string') {
+        throw new Error(typeof payload.error === 'string' ? payload.error : 'Judging failed.');
+      }
+      if (
+        typeof payload.score !== 'number'
+        || typeof payload.label !== 'string'
+        || typeof payload.feedback !== 'string'
+      ) {
+        throw new Error('The judge returned an invalid response.');
+      }
+      result = {
+        score: payload.score,
+        label: payload.label,
+        feedback: payload.feedback,
+        answer: question.idealAnswer,
+      };
+    } catch (error) {
+      result = {
+        score: 0,
+        label: 'Judge unavailable',
+        feedback: error instanceof Error ? error.message : 'The code judge is unavailable.',
+        answer: question.idealAnswer,
+      };
+    }
 
     setInterviewResults((prev) => ({ ...prev, [question.id]: result }));
     setSubmissionHistory((previous) => [
