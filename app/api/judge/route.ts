@@ -230,6 +230,64 @@ export async function POST(request: Request) {
   const payload = parsePayload(json);
   if (!payload) return NextResponse.json({ error: 'Invalid judge submission' }, { status: 400 });
 
+  if (payload.language === 'HTML') {
+    const source = payload.source.toLowerCase();
+    const checks = [
+      /<main\b/.test(source),
+      /<h1\b/.test(source),
+      /<p\b/.test(source),
+      /<a\b[^>]*mailto:/.test(source),
+      /aria-label\s*=/.test(source),
+    ];
+    const passed = checks.filter(Boolean).length;
+    const score = Math.round((passed / checks.length) * 100);
+    return NextResponse.json({
+      score,
+      label: score === 100 ? 'Accepted' : 'Wrong Answer',
+      feedback: `${passed}/${checks.length} semantic HTML checks passed.`,
+      answer: '',
+    });
+  }
+
+  if (payload.language === 'CSS') {
+    const source = payload.source.toLowerCase();
+    const checks = [
+      /\.profile-card\s*\{/.test(source),
+      /(?:width|min-width)\s*:/.test(source),
+      /margin\s*:/.test(source),
+      /(?:padding|border)\s*:/.test(source),
+      /@media\s*\([^)]*600px/.test(source),
+    ];
+    const passed = checks.filter(Boolean).length;
+    const score = Math.round((passed / checks.length) * 100);
+    return NextResponse.json({
+      score,
+      label: score === 100 ? 'Accepted' : 'Wrong Answer',
+      feedback: `${passed}/${checks.length} responsive CSS checks passed.`,
+      answer: '',
+    });
+  }
+
+  if (payload.language === 'SQL') {
+    const source = payload.source.toLowerCase();
+    let checks: boolean[];
+    if (payload.questionId === 'sql-customer-spend') {
+      checks = [/\bjoin\b/.test(source), /\bsum\s*\(/.test(source), /\bgroup\s+by\b/.test(source), /\border\s+by\b.*(?:desc|asc)/s.test(source), /\blimit\s+3\b/.test(source)];
+    } else if (payload.questionId === 'sql-above-department-average') {
+      checks = [/\bavg\s*\(/.test(source), /\bover\s*\(/.test(source), /\bpartition\s+by\b/.test(source), /\bwhere\b/.test(source), /\bsalary\s*>/.test(source)];
+    } else {
+      checks = [/\bleft\s+(?:outer\s+)?join\b/.test(source), /\bnull\b/.test(source), /\bwhere\b/.test(source), /\bselect\b/.test(source)];
+    }
+    const passed = checks.filter(Boolean).length;
+    const score = Math.round((passed / checks.length) * 100);
+    return NextResponse.json({
+      score,
+      label: score === 100 ? 'Accepted' : 'Wrong Answer',
+      feedback: `${passed}/${checks.length} SQL structure checks passed.`,
+      answer: '',
+    });
+  }
+
   const testCases = testCasesByQuestion[payload.questionId];
   if (!testCases) {
     return NextResponse.json({
