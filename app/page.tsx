@@ -2827,6 +2827,136 @@ export default function HomePage() {
         </article>
       </section>
 
+      <section className="server-study-grid" aria-label="Server-persisted study tools">
+        <motion.article
+          className="server-study-card"
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: 'easeOut' }}
+        >
+          <div className="panel-header">
+            <div>
+              <p className="eyebrow">STUDY JOURNAL</p>
+              <h3>Capture a learning note</h3>
+            </div>
+            <span className="panel-badge">{studyShared ? 'Cloud synced' : 'Server saved'}</span>
+          </div>
+
+          <form className="journal-form" onSubmit={saveJournalEntry}>
+            <label>
+              Title
+              <input
+                value={journalTitle}
+                onChange={(event) => setJournalTitle(event.target.value)}
+                minLength={3}
+                maxLength={80}
+                placeholder="What did you learn?"
+                required
+              />
+            </label>
+            <label>
+              Reflection
+              <textarea
+                value={journalBody}
+                onChange={(event) => setJournalBody(event.target.value)}
+                minLength={10}
+                maxLength={2000}
+                placeholder="Record the key insight, mistake, or question to revisit."
+                required
+              />
+            </label>
+            <button type="submit" disabled={journalTitle.trim().length < 3 || journalBody.trim().length < 10}>
+              Save journal entry
+            </button>
+          </form>
+
+          <div className="journal-history" aria-label="Recent journal entries">
+            {journalEntries.length === 0 ? (
+              <p className="study-empty">Your saved reflections will appear here.</p>
+            ) : journalEntries.slice(0, 3).map((entry) => (
+              <article key={entry.id}>
+                <div>
+                  <strong>{entry.title}</strong>
+                  <time dateTime={entry.createdAt}>{new Date(entry.createdAt).toLocaleDateString()}</time>
+                </div>
+                <p>{entry.body}</p>
+              </article>
+            ))}
+          </div>
+        </motion.article>
+
+        <motion.article
+          className="server-study-card"
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: 0.08, ease: 'easeOut' }}
+        >
+          <div className="panel-header">
+            <div>
+              <p className="eyebrow">FOCUS SESSION</p>
+              <h3>Run a timed study block</h3>
+            </div>
+            <span className="panel-badge panel-badge-alt">
+              {studySessions.reduce((total, session) => total + session.durationMinutes, 0)} min logged
+            </span>
+          </div>
+
+          <div className="session-controls">
+            <label>
+              Focus
+              <input
+                value={studyFocus}
+                onChange={(event) => setStudyFocus(event.target.value)}
+                maxLength={80}
+              />
+            </label>
+            <label>
+              Length
+              <select
+                value={sessionMinutes}
+                onChange={(event) => {
+                  const minutes = Number(event.target.value);
+                  setSessionMinutes(minutes);
+                  resetStudyTimer(minutes);
+                }}
+              >
+                {[15, 25, 50].map((minutes) => (
+                  <option key={minutes} value={minutes}>{minutes} minutes</option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div className={`session-clock ${sessionRunning ? 'running' : ''}`} aria-live="polite">
+            <strong>{String(Math.floor(sessionSeconds / 60)).padStart(2, '0')}:{String(sessionSeconds % 60).padStart(2, '0')}</strong>
+            <span>{sessionRunning ? 'Focus in progress' : sessionSeconds === 0 ? 'Session complete' : 'Ready to focus'}</span>
+          </div>
+
+          <div className="session-actions">
+            <button type="button" onClick={() => setSessionRunning((running) => !running)} disabled={sessionSeconds === 0}>
+              {sessionRunning ? 'Pause' : 'Start'}
+            </button>
+            <button type="button" className="light-button" onClick={() => resetStudyTimer()}>Reset</button>
+            <button type="button" className="light-button" onClick={saveStudySession} disabled={studyFocus.trim().length < 2}>
+              Finish &amp; save
+            </button>
+          </div>
+
+          {studySessions.length > 0 && (
+            <div className="session-history" aria-label="Recent study sessions">
+              {studySessions.slice(0, 3).map((session) => (
+                <div key={session.id}>
+                  <strong>{session.focus}</strong>
+                  <span>{session.durationMinutes} min · {new Date(session.completedAt).toLocaleDateString()}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </motion.article>
+      </section>
+
+      {studyStatus && <p className="study-status" role="status">{studyStatus}</p>}
+
       <section className="feature-grid" aria-label="Progress and habit features">
         <motion.article
           className="feature-panel"
