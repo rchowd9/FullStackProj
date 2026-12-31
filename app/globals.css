@@ -667,6 +667,173 @@ a {
   font-size: 0.75rem;
 }
 
+.server-study-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 24px;
+}
+
+.server-study-card {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: rgba(15, 23, 42, 0.82);
+  box-shadow: var(--shadow);
+}
+
+.journal-form,
+.session-controls {
+  display: grid;
+  gap: 12px;
+}
+
+.journal-form label,
+.session-controls label {
+  display: grid;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.journal-form input,
+.journal-form textarea,
+.session-controls input,
+.session-controls select {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--text);
+  padding: 11px 12px;
+  font: inherit;
+}
+
+.journal-form textarea {
+  min-height: 104px;
+  resize: vertical;
+}
+
+.journal-form button,
+.session-actions button {
+  justify-self: start;
+  border: 1px solid rgba(88, 214, 197, 0.28);
+  border-radius: 10px;
+  background: rgba(88, 214, 197, 0.14);
+  color: var(--text);
+  cursor: pointer;
+  padding: 10px 12px;
+  font-weight: 800;
+}
+
+.journal-form button:disabled,
+.session-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.journal-history,
+.session-history {
+  display: grid;
+  gap: 9px;
+  margin-top: 16px;
+}
+
+.journal-history article,
+.session-history div {
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.journal-history article div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.journal-history time,
+.session-history span {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.journal-history p {
+  margin: 7px 0 0;
+  color: var(--muted);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.study-empty {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.session-controls {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.session-clock {
+  display: grid;
+  place-items: center;
+  gap: 5px;
+  min-height: 132px;
+  margin-top: 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(88, 214, 197, 0.08), rgba(15, 23, 42, 0.72));
+}
+
+.session-clock.running {
+  border-color: rgba(184, 243, 74, 0.38);
+  box-shadow: inset 0 0 30px rgba(184, 243, 74, 0.05);
+}
+
+.session-clock strong {
+  color: var(--lime);
+  font-size: clamp(2.2rem, 5vw, 3.5rem);
+  letter-spacing: 0.04em;
+}
+
+.session-clock span {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.session-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.session-actions .light-button {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--border);
+}
+
+.session-history div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.study-status {
+  margin: 12px 0 0;
+  color: var(--secondary);
+  font-size: 0.82rem;
+  text-align: right;
+}
+
 .feature-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2214,6 +2381,10 @@ a {
   .hero,
   .mission-grid,
   .choices {
+    grid-template-columns: 1fr;
+  }
+
+  .server-study-grid {
     grid-template-columns: 1fr;
   }
 
