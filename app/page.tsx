@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import CodeEditor from './components/CodeEditor';
 
 type LeaderboardEntry = {
