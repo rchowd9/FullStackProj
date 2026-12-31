@@ -323,6 +323,20 @@ type FocusTask = {
   done: boolean;
 };
 
+type JournalEntry = {
+  id: string;
+  title: string;
+  body: string;
+  createdAt: string;
+};
+
+type StudySession = {
+  id: string;
+  focus: string;
+  durationMinutes: number;
+  completedAt: string;
+};
+
 const studyFlashcards = [
   {
     prompt: 'What is the best first move when a system is slowing down under load?',
@@ -1979,6 +1993,16 @@ export default function HomePage() {
   const [newFocusTask, setNewFocusTask] = useState('');
   const [flashcardIndex, setFlashcardIndex] = useState(0);
   const [flashcardFlipped, setFlashcardFlipped] = useState(false);
+  const [journalTitle, setJournalTitle] = useState('');
+  const [journalBody, setJournalBody] = useState('');
+  const [journalEntries, setJournalEntries] = useState<JournalEntry[]>([]);
+  const [studySessions, setStudySessions] = useState<StudySession[]>([]);
+  const [studyFocus, setStudyFocus] = useState('Algorithms');
+  const [sessionMinutes, setSessionMinutes] = useState(25);
+  const [sessionSeconds, setSessionSeconds] = useState(25 * 60);
+  const [sessionRunning, setSessionRunning] = useState(false);
+  const [studyStatus, setStudyStatus] = useState('');
+  const [studyShared, setStudyShared] = useState(false);
 
   const currentSignal = signalStates[signalIndex];
   const readiness = Math.min(96, 58 + completedQuests.length * 7);
@@ -2128,7 +2152,78 @@ export default function HomePage() {
     setNewFocusTask('');
   };
 
+  const saveJournalEntry = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setStudyStatus('');
+
+    try {
+      const response = await fetch('/api/study', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'journal',
+          owner: 'Byte Knight',
+          title: journalTitle,
+          body: journalBody,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? 'Could not save the journal entry.');
+      if (Array.isArray(data.journal)) setJournalEntries(data.journal);
+      setStudyShared(Boolean(data.shared));
+      setJournalTitle('');
+      setJournalBody('');
+      setStudyStatus('Journal entry saved.');
+    } catch (error) {
+      setStudyStatus(error instanceof Error ? error.message : 'Could not save the journal entry.');
+    }
+  };
+
+  const resetStudyTimer = (minutes = sessionMinutes) => {
+    setSessionRunning(false);
+    setSessionSeconds(minutes * 60);
+  };
+
+  const saveStudySession = async () => {
+    setStudyStatus('');
+
+    try {
+      const response = await fetch('/api/study', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'session',
+          owner: 'Byte Knight',
+          focus: studyFocus,
+          durationMinutes: sessionMinutes,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? 'Could not save the study session.');
+      if (Array.isArray(data.sessions)) setStudySessions(data.sessions);
+      setStudyShared(Boolean(data.shared));
+      setStudyStatus(`${sessionMinutes}-minute study session saved.`);
+      resetStudyTimer(sessionMinutes);
+    } catch (error) {
+      setStudyStatus(error instanceof Error ? error.message : 'Could not save the study session.');
+    }
+  };
+
   const currentFlashcard = studyFlashcards[flashcardIndex % studyFlashcards.length];
+
+  useEffect(() => {
+    if (!sessionRunning) return;
+    const interval = window.setInterval(() => {
+      setSessionSeconds((seconds) => {
+        if (seconds <= 1) {
+          setSessionRunning(false);
+          return 0;
+        }
+        return seconds - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [sessionRunning]);
 
   const focusRandomPrompt = () => {
     const prompt = filteredInterviewQuestions[Math.floor(Math.random() * filteredInterviewQuestions.length)];
@@ -2462,6 +2557,15 @@ export default function HomePage() {
       .then((res) => res.json())
       .then((data) => setApiStatus(data.status === 'online' ? 'edge online' : 'degraded'))
       .catch(() => setApiStatus('unavailable'));
+
+    fetch('/api/study?owner=Byte%20Knight')
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data.journal)) setJournalEntries(data.journal);
+        if (Array.isArray(data.sessions)) setStudySessions(data.sessions);
+        setStudyShared(Boolean(data.shared));
+      })
+      .catch(() => setStudyStatus('Study history is temporarily unavailable.'));
   }, []);
 
   return (
