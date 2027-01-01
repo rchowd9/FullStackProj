@@ -212,6 +212,27 @@ const careerPaths = [
     category: 'AI',
     skills: ['Python and data analysis workflows', 'Machine learning foundations', 'Feature pipelines and evaluation', 'Responsible AI and deployment patterns'],
   },
+  {
+    title: 'IT Support Specialist',
+    description: 'Keep people and systems productive through reliable support and sound IT operations.',
+    focus: 'IT operations',
+    category: 'Computer Networking',
+    skills: ['Troubleshoot operating systems and hardware', 'Configure networks and resolve connectivity issues', 'Manage user accounts and permissions', 'Automate routine tasks with scripting'],
+  },
+  {
+    title: 'Cybersecurity Analyst',
+    description: 'Protect systems and data by identifying risks and strengthening security practices.',
+    focus: 'Security',
+    category: 'Cybersecurity',
+    skills: ['Recognize common threats and vulnerabilities', 'Apply identity and access controls', 'Monitor logs and investigate security alerts', 'Support incident response and recovery'],
+  },
+  {
+    title: 'Web Developer',
+    description: 'Build accessible, responsive websites and interactive experiences for real users.',
+    focus: 'Web development',
+    category: 'Frontend Development',
+    skills: ['Write semantic HTML and modern CSS', 'Build interactive features with JavaScript', 'Create responsive and accessible interfaces', 'Connect user interfaces to APIs and test behavior'],
+  },
 ];
 
 const learningPaths = [
